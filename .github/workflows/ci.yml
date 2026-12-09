@@ -33,6 +33,8 @@ jobs:
         run: npm run lint
       - name: TypeScript
         run: npx tsc --noEmit
+      - name: Electron main-process syntax
+        run: node --check electron/main.js
       - name: Unit tests
         run: npm run test
       - name: Upload refreshed lockfile
