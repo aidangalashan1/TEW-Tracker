@@ -1,4 +1,5 @@
 import { useApp } from '../../context/AppContext'
+import { EntityHeader } from '../../ui'
 import useSWR from '../../hooks/useApi'
 import { api } from '../../api'
 import { ratingColor } from '../../lib/colors'
@@ -64,7 +65,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader style={{ marginBottom: 12 }}>
         {belt.picture ? (
           <img src={img('Belts/' + belt.picture)} alt="" style={{ objectFit: 'contain', borderRadius: 8, flexShrink: 0 }} />
         ) : (
@@ -84,7 +85,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
             </div>
           </>
         )}
-      </div>
+      </EntityHeader>
 
       <div style={{ width: '100%', height: 1, background: 'var(--border-color)', marginBottom: 12 }} />
 
