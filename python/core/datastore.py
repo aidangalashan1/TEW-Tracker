@@ -460,7 +460,10 @@ def _settled_mtime(path: str, first_seen: float) -> float | None:
         if mtime == last:
             return mtime
         last = mtime
-    return last
+    # The file is still changing after the retry window. Do not publish a
+    # new datastore snapshot from a save that may still be in progress; the
+    # watcher will observe the next poll and try again.
+    return None
 
 
 def _watch_loop() -> None:
