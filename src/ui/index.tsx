@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, CSSProperties, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent } from 'react'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, CSSProperties, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
 
 export type UIStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
 
@@ -22,7 +22,7 @@ export interface DialogProps {
  */
 export function Dialog({ title, children, onClose, footer, maxWidth, bodyStyle, className = '' }: DialogProps) {
   const titleId = useId()
-  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleBackdropClick = (event: ReactMouseEvent<HTMLDivElement>) => {
     event.stopPropagation()
     onClose()
   }
