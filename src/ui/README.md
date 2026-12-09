@@ -20,9 +20,14 @@ Reusable React UI primitives live in src/ui/. Import from the barrel file.
 - Badge: neutral and semantic status labels.
 - Card: standard bordered surface.
 - PageHeader and Section: shared page and section hierarchy.
+- Dialog: portal-based shell using the established modal class names, with accessible dialog labelling and optional footer/body styling.
+- Tabs: controlled tab navigation with keyboard support.
+- Toolbar: shared layout for page actions and filters.
+- FormField, Select, Textarea, Checkbox and Toggle: labelled form and filter controls.
+- SearchInput: controlled search field with optional clear action.
+- DataTable: typed client-side sortable table for straightforward datasets; not a replacement for virtualised or domain-specific tables.
 - StatCard: dashboard metric display.
 - EmptyState and LoadingState: consistent asynchronous and no-data states.
-- SearchInput: controlled search field with optional clear action.
 - Divider: standard separator.
 
 ## Styling
@@ -32,5 +37,5 @@ The library stylesheet is loaded once from src/styles/global.css. It uses the ex
 - Settings is the first low-risk page-shell migration. Its existing 22px heading, 13px muted subtitle, 20px header spacing, 16px card padding and 4px card radius are retained through page-scoped compatibility styles. The settings controls, section layout, profile manager and all handlers remain unchanged.
 - The worker roster is not a suitable first migration target: its dense roster view, advanced filtering/column behaviour and performance-sensitive table need a dedicated audit before any replacement is considered.
 - Worker profiles contain domain-specific sections and presentation components; retain those until a component-by-component visual mapping is available.
-- Dialog is the first shared modal shell. DiarySegmentModal and ArcItemModal now use it while retaining their original 560px widths, body padding/scroll heights, footer layouts, staged-edit flows and all existing Save/Cancel/Remove/Confirm actions. ArcItemModal's separate CardEditor portal remains unchanged. Other dialogs remain untouched until individually mapped. DataTable is only a baseline for straightforward tables; virtualised roster tables, server-side sorting and advanced column management remain specialised until their requirements are mapped.
+- Dialog is the first shared modal shell. DiarySegmentModal and ArcItemModal now use it while retaining their original 560px widths, body padding/scroll heights, footer layouts, staged-edit flows and all existing Save/Cancel/Remove/Confirm actions. ArcItemModal's separate CardEditor portal remains unchanged. Do not assume a dialog is compatible based on its outer markup alone: inspect its focus, keyboard, backdrop, nested-overlay and submit/cancel behaviour before migrating it. Other dialogs remain untouched until individually mapped. DataTable is only a baseline for straightforward tables; virtualised roster tables, server-side sorting and advanced column management remain specialised until their requirements are mapped.
 - Add TEW-specific worker/company components only after identifying stable domain presentation patterns. Avoid copying bespoke page behaviour into generic primitives.
