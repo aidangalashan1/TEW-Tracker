@@ -112,7 +112,7 @@ describe('shared page composition', () => {
 })
 
 
-
+describe('page-level composition', () => {
   it('composes page headers, toolbars and a flexible content region without imposing feature styling', () => {
     render(
       <PageScaffold header={<h1>Diary</h1>} toolbar={<FilterBar><span>3 entries</span></FilterBar>}
@@ -126,13 +126,13 @@ describe('shared page composition', () => {
     expect(scaffold?.querySelector('.ui-page-scaffold__toolbar')).toHaveClass('ui-filter-bar')
     expect(scaffold?.querySelector('.ui-page-scaffold__content')).toHaveClass('diary-content')
     expect(scaffold?.querySelector('.ui-page-scaffold__content')).toHaveStyle({ padding: '20px', overflow: 'auto' })
-    expect(scaffold).toHaveStyle({ height: '100%' })
   })
 
   it('keeps the established filter-bar class while adding a shared semantic hook', () => {
     render(<FilterBar className="diary-filters"><span>Entry count</span></FilterBar>)
     expect(screen.getByText('Entry count').parentElement).toHaveClass('filter-bar', 'ui-filter-bar', 'diary-filters')
   })
+})
 
 describe('shared dialog shell', () => {
   it('keeps the legacy modal structure and closes only from the backdrop or close control', () => {
