@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
+import { Dialog } from '../../../ui'
 import { useApp } from '../../../context/AppContext'
 import type { DiarySegment, DiaryLabelMode, DiaryStyleConfig } from '../../../api'
 import { renderSegment, type DiaryFormat } from '../../../lib/diaryFormat'
@@ -25,8 +25,6 @@ export function DiarySegmentModal({ segment, format, style, onSave, onRemove, on
   const resolveWorkerImage = (picture: string) => img('People/' + picture)
   const preview = renderSegment(draft, format, style, resolveWorkerImage)
 
-  const cancelSelf = (e: React.MouseEvent) => { e.stopPropagation(); onCancel() }
-
   const overrideChip = (active: boolean): React.CSSProperties => ({
     padding: '3px 9px', borderRadius: 6, fontSize: 11, cursor: 'pointer',
     border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
@@ -34,14 +32,22 @@ export function DiarySegmentModal({ segment, format, style, onSave, onRemove, on
     color: active ? '#fff' : 'var(--text-secondary)',
   })
 
-  return createPortal(
-    <div className="modal-overlay" onClick={cancelSelf}>
-      <div className="modal" style={{ maxWidth: 560 }} onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <span className="modal-title">Edit Segment</span>
-          <button className="modal-close" onClick={onCancel}>×</button>
+  return (
+    <Dialog
+      title="Edit Segment"
+      onClose={onCancel}
+      maxWidth={560}
+      bodyStyle={{ padding: 14, maxHeight: 560, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}
+      footer={
+        <div className="flex justify-between gap-2" style={{ padding: '10px 14px', borderTop: '1px solid var(--border-color)' }}>
+          <button className="manage-view-btn" style={{ color: 'var(--accent)' }} onClick={onRemove}>Remove Segment</button>
+          <div className="flex gap-2">
+            <button className="manage-view-btn" onClick={onCancel}>Cancel</button>
+            <button className="btn primary" onClick={() => onSave(draft)}>Save</button>
+          </div>
         </div>
-        <div className="modal-body" style={{ padding: 14, maxHeight: 560, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      }
+    >
 
           <div>
             <div className="section-label mb-1">Heading</div>
@@ -111,16 +117,5 @@ export function DiarySegmentModal({ segment, format, style, onSave, onRemove, on
               fontSize: 12, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-mono, monospace)', margin: 0,
             }}>{preview}</pre>
           </div>
-        </div>
-        <div className="flex justify-between gap-2" style={{ padding: '10px 14px', borderTop: '1px solid var(--border-color)' }}>
-          <button className="manage-view-btn" style={{ color: 'var(--accent)' }} onClick={onRemove}>Remove Segment</button>
-          <div className="flex gap-2">
-            <button className="manage-view-btn" onClick={onCancel}>Cancel</button>
-            <button className="btn primary" onClick={() => onSave(draft)}>Save</button>
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  )
+    </Dialog>
 }
