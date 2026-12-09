@@ -5,6 +5,7 @@ import { api } from '../../../api'
 import useSWR from '../../../hooks/useApi'
 import { ConditionBody } from './ConditionBody'
 import { RatingBadge } from './RatingBadge'
+import { RatingPill } from '../../../components/RatingPill'
 import { ratingColor } from '../../../lib/colors'
 import { formatRatingPct } from '../../../lib/grade'
 import { useApp } from '../../../context/AppContext'
@@ -214,9 +215,9 @@ export function ProfileTab(props: ProfileTabProps) {
               {onViewForm && <span className="cursor-pointer flex" onClick={onViewForm} title="View full form history"><img src={rightIcon} alt="" style={{ width: 12, height: 12, filter: 'brightness(0) invert(0.6)' }} /></span>}
             </div>
             <div style={{ display: 'flex', gap: 6, fontSize: 9, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.3px', marginBottom: 1, alignItems: 'center' }}>
-              <span className="flex items-center gap-1" style={{ fontSize: 10 }}>Segments <span style={{ background: ratingColor(avgSeg), color: '#fff', borderRadius: 3, padding: '0 6px', fontWeight: 700, fontSize: 12, lineHeight: '20px', display: 'inline-block', fontFamily: 'var(--font-family)' }}>{formatRatingPct(avgSeg, ratingFormat)}</span></span>
-                    <span className="flex items-center gap-1" style={{ fontSize: 10 }}>Matches <span style={{ background: ratingColor(avgMatch), color: '#fff', borderRadius: 3, padding: '0 6px', fontWeight: 700, fontSize: 12, lineHeight: '20px', display: 'inline-block', fontFamily: 'var(--font-family)' }}>{formatRatingPct(avgMatch, ratingFormat)}</span></span>
-                    <span className="flex items-center gap-1" style={{ fontSize: 10 }}>Angles <span style={{ background: ratingColor(avgAngle), color: '#fff', borderRadius: 3, padding: '0 6px', fontWeight: 700, fontSize: 12, lineHeight: '20px', display: 'inline-block', fontFamily: 'var(--font-family)' }}>{formatRatingPct(avgAngle, ratingFormat)}</span></span>
+              <span className="flex items-center gap-1" style={{ fontSize: 10 }}>Segments <RatingPill value={avgSeg} fontSize={12} lineHeight="20px" /></span>
+                    <span className="flex items-center gap-1" style={{ fontSize: 10 }}>Matches <RatingPill value={avgMatch} fontSize={12} lineHeight="20px" /></span>
+                    <span className="flex items-center gap-1" style={{ fontSize: 10 }}>Angles <RatingPill value={avgAngle} fontSize={12} lineHeight="20px" /></span>
             </div>
             <svg width={w2} height={h2} className="block" style={{ overflow: 'visible' }}>
               <defs>
@@ -257,7 +258,7 @@ export function ProfileTab(props: ProfileTabProps) {
                                 {showLogo && <img src={showLogo} alt="" style={{ width: 20, height: 20, borderRadius: 4, objectFit: 'contain' }} />}
                                 {showName && <div style={{ fontWeight: 700, fontSize: 12 }}>{showName}</div>}
                               </div>
-                              <div style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}>{segLabel} <span style={{ background: ratingColor(pct), color: '#fff', borderRadius: 3, padding: '0 5px', fontWeight: 700, fontSize: 10, lineHeight: '16px', display: 'inline-block' }}>{formatRatingPct(pct, ratingFormat)}</span></div>
+                              <div style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}>{segLabel} <RatingPill value={pct} fontSize={10} lineHeight="16px" style={{ padding: '0 5px' }} /></div>
                               {others.length > 0 && <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                                 {others.map((o: any, j: number) => (
                                   <img key={j} src={img('People/' + o.picture)} alt="" style={{ width: 24, height: 24, borderRadius: 4, objectFit: 'cover' }}
