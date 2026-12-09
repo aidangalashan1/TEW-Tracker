@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent } from 'react'
 
 export type UIStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
@@ -236,4 +236,68 @@ export function Toolbar({ children, className = '', as: Element = 'div' }: {
   as?: 'div' | 'section' | 'nav'
 }) {
   return <Element className={'ui-toolbar' + (className ? ' ' + className : '')}>{children}</Element>
+}
+
+
+export interface DataTableColumn<T> {
+  key: string
+  header: ReactNode
+  render: (row: T) => ReactNode
+  sortValue?: (row: T) => string | number | null | undefined
+  align?: 'left' | 'center' | 'right'
+  width?: string
+}
+
+export function DataTable<T>({ rows, columns, getRowKey, emptyLabel = 'No records to display', caption, className = '' }: {
+  rows: T[]
+  columns: DataTableColumn<T>[]
+  getRowKey: (row: T) => string | number
+  emptyLabel?: ReactNode
+  caption?: string
+  className?: string
+}) {
+  const [sort, setSort] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null)
+  const sortedRows = sort ? [...rows].sort((a, b) => {
+    const column = columns.find(item => item.key === sort.key)
+    if (!column?.sortValue) return 0
+    const left = column.sortValue(a)
+    const right = column.sortValue(b)
+    if (left == null && right == null) return 0
+    if (left == null) return 1
+    if (right == null) return -1
+    const comparison = typeof left === 'number' && typeof right === 'number'
+      ? left - right
+      : String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' })
+    return sort.direction === 'asc' ? comparison : -comparison
+  }) : rows
+  const toggleSort = (column: DataTableColumn<T>) => {
+    if (!column.sortValue) return
+    setSort(current => current?.key === column.key
+      ? { key: column.key, direction: current.direction === 'asc' ? 'desc' : 'asc' }
+      : { key: column.key, direction: 'asc' })
+  }
+  return <div className={'ui-data-table-wrap' + (className ? ' ' + className : '')}>
+    <table className="ui-data-table">
+      {caption && <caption className="ui-data-table__caption">{caption}</caption>}
+      <thead><tr>{columns.map(column => {
+        const active = sort?.key === column.key
+        const ariaSort = active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'
+        return <th key={column.key} scope="col" aria-sort={column.sortValue ? ariaSort : undefined}
+          style={{ width: column.width, textAlign: column.align || 'left' }}>
+          {column.sortValue
+            ? <button type="button" className="ui-data-table__sort" onClick={() => toggleSort(column)}>
+                {column.header}<span aria-hidden="true">{active ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ' ↕'}</span>
+              </button>
+            : column.header}
+        </th>
+      })}</tr></thead>
+      <tbody>
+        {sortedRows.length === 0
+          ? <tr><td className="ui-data-table__empty" colSpan={Math.max(columns.length, 1)}>{emptyLabel}</td></tr>
+          : sortedRows.map(row => <tr key={getRowKey(row)}>
+              {columns.map(column => <td key={column.key} style={{ textAlign: column.align || 'left' }}>{column.render(row)}</td>)}
+            </tr>}
+      </tbody>
+    </table>
+  </div>
 }
