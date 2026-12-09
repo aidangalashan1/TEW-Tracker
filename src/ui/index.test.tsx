@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Badge, Button, EmptyState, LoadingState, SearchInput, StatCard } from './index'
+import { Badge, Button, Checkbox, EmptyState, FormField, LoadingState, SearchInput, Select, StatCard, Tabs, Toggle } from './index'
 
 describe('shared UI primitives', () => {
   it('prevents interaction while a button is loading', () => {
@@ -34,5 +34,45 @@ describe('shared UI primitives', () => {
     render(<><EmptyState title="No workers found" description="Try another search." /><LoadingState label="Loading roster" /></>)
     expect(screen.getByText('No workers found')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Loading roster')
+  })
+})
+
+
+describe('shared UI form and navigation controls', () => {
+  it('renders select options and form validation messaging', () => {
+    render(<>
+      <label htmlFor="promotion">Promotion</label>
+      <Select id="promotion" aria-label="Promotion" value="one" onChange={() => undefined}
+        options={[{ value: 'one', label: 'Promotion One' }, { value: 'two', label: 'Promotion Two' }]} />
+      <FormField label="Promotion name" htmlFor="promotion-name" error="A name is required">
+        <input id="promotion-name" />
+      </FormField>
+    </>)
+    expect(screen.getByRole('combobox', { name: 'Promotion' })).toHaveValue('one')
+    expect(screen.getByRole('alert')).toHaveTextContent('A name is required')
+  })
+
+  it('exposes checkbox and toggle state accessibly', () => {
+    const onChange = vi.fn()
+    render(<>
+      <Checkbox label="Include inactive workers" defaultChecked />
+      <Toggle label="Show details" checked={false} onChange={onChange} />
+    </>)
+    expect(screen.getByRole('checkbox', { name: 'Include inactive workers' })).toBeChecked()
+    const toggle = screen.getByRole('switch', { name: 'Show details' })
+    fireEvent.click(toggle)
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
+
+  it('supports controlled tabs and arrow-key navigation', () => {
+    const onChange = vi.fn()
+    render(<Tabs value="roster" onChange={onChange} ariaLabel="Workspace sections" tabs={[
+      { id: 'roster', label: 'Roster', content: 'Roster content' },
+      { id: 'titles', label: 'Titles', content: 'Title content' },
+      { id: 'disabled', label: 'Disabled', content: 'Hidden', disabled: true },
+    ]} />)
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Roster content')
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Roster' }), { key: 'ArrowRight' })
+    expect(onChange).toHaveBeenCalledWith('titles')
   })
 })
