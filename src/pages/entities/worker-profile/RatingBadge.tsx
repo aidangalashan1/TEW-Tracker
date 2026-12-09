@@ -1,14 +1,6 @@
-import { ratingColor } from '../../../lib/colors'
-import { formatRatingPct } from '../../../lib/grade'
-import { useApp } from '../../../context/AppContext'
+import type { CSSProperties } from 'react'
+import { RatingPill } from '../../../components/RatingPill'
 
-export function RatingBadge({ val, style }: { val: number; style?: React.CSSProperties }) {
-  const { ratingFormat } = useApp()
-  return (
-    <span style={{
-      background: ratingColor(val), color: '#fff', borderRadius: 3, padding: '0 6px',
-      fontFamily: 'var(--font-family)', fontSize: 12, fontWeight: 700, lineHeight: '18px',
-      ...style,
-    }}>{formatRatingPct(val, ratingFormat)}</span>
-  )
+export function RatingBadge({ val, style }: { val: number; style?: CSSProperties }) {
+  return <RatingPill value={val} colorScale="standard" fontSize={12} style={style} />
 }
