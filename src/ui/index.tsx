@@ -394,6 +394,16 @@ export function EntityHeader({ children, className = '', style }: {
   return <header className={'ui-entity-header' + (className ? ' ' + className : '')} style={style}>{children}</header>
 }
 
+/** Reusable content panel matching the established entity-detail section surface. */
+export function EntityPanel({ children, className = '', style, as: Element = 'div' }: {
+  children: ReactNode
+  className?: string
+  style?: CSSProperties
+  as?: 'div' | 'section' | 'article'
+}) {
+  return <Element className={'ui-entity-panel' + (className ? ' ' + className : '')} style={style}>{children}</Element>
+}
+
 export interface PageScaffoldProps {
   /** Optional page-level heading, tabs or other top-of-page content. */
   header?: ReactNode
