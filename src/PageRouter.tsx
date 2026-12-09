@@ -17,6 +17,7 @@ import { PastShowProfile } from './pages/entities/PastShowProfile'
 import { StorylineProfile } from './pages/entities/StorylineProfile'
 import { PlannedStorylineProfile } from './pages/entities/storyline/PlannedStorylineProfile'
 import { DiaryEntryProfile } from './pages/entities/diary/DiaryEntryProfile'
+import { UIShowcase } from './ui/Showcase'
 
 export function PageRouter() {
   const { currentPage, db, error, pages } = useApp()
@@ -54,6 +55,8 @@ export function PageRouter() {
       default: break
     }
   }
+
+  if (import.meta.env.DEV && currentPage === 'ui-showcase') return <ErrorBoundary titlePrefix="ROUTE" resetKey={currentPage} label="UIShowcase"><UIShowcase /></ErrorBoundary>
 
   if (currentPage === 'worker-search') return <ErrorBoundary titlePrefix="ROUTE" resetKey={currentPage} label="WorkerSearchPage"><WorkerSearchPage /></ErrorBoundary>
   if (currentPage === 'booking') return <ErrorBoundary titlePrefix="ROUTE" resetKey={currentPage} label="CreativePage"><CreativePage /></ErrorBoundary>
