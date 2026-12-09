@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Badge, Button, Checkbox, EmptyState, FormField, LoadingState, SearchInput, Select, StatCard, Tabs, Toggle } from './index'
+import { Badge, Button, Checkbox, DataTable, EmptyState, FormField, LoadingState, SearchInput, Select, StatCard, Tabs, Toggle } from './index'
 
 describe('shared UI primitives', () => {
   it('prevents interaction while a button is loading', () => {
@@ -74,5 +74,28 @@ describe('shared UI form and navigation controls', () => {
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Roster content')
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Roster' }), { key: 'ArrowRight' })
     expect(onChange).toHaveBeenCalledWith('titles')
+  })
+})
+
+
+describe('shared data table', () => {
+  const columns = [
+    { key: 'name', header: 'Worker', render: (row: { name: string; grade: number }) => row.name, sortValue: (row: { name: string }) => row.name },
+    { key: 'grade', header: 'Grade', render: (row: { grade: number }) => row.grade, sortValue: (row: { grade: number }) => row.grade, align: 'right' as const },
+  ]
+
+  it('sorts rows from a sortable column', () => {
+    render(<DataTable rows={[{ name: 'Zack', grade: 72 }, { name: 'Alex', grade: 91 }]}
+      columns={columns} getRowKey={row => row.name} />)
+    fireEvent.click(screen.getByRole('button', { name: /Worker/ }))
+    const rows = screen.getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('Alex')
+    expect(rows[2]).toHaveTextContent('Zack')
+    expect(screen.getByRole('columnheader', { name: /Worker/ })).toHaveAttribute('aria-sort', 'ascending')
+  })
+
+  it('renders a clear empty state when there are no rows', () => {
+    render(<DataTable rows={[]} columns={columns} getRowKey={row => row.name} emptyLabel="No workers match" />)
+    expect(screen.getByText('No workers match')).toBeInTheDocument()
   })
 })
