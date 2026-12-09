@@ -201,6 +201,6 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
         />,
         document.body
       )}
-    </EntityPanel>
+    </div>
   )
 }
