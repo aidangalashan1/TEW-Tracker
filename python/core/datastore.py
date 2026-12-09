@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Callable
 import pyodbc
 
-_MDB_PASSWORD = "20YearsOfTEW"
+from core.access import build_access_connection_string
 
 _store = None
 _lock = threading.Lock()
@@ -176,7 +176,7 @@ class DataStore:
 
     def _temp_conn(self):
         return pyodbc.connect(
-            f"DRIVER={{Microsoft Access Driver (*.mdb, *.accdb)}};DBQ={self.mdb_path};PWD={_MDB_PASSWORD};ReadOnly=True;Exclusive=0;Pooling=False;",
+            build_access_connection_string(self.mdb_path),
             autocommit=True,
         )
 
