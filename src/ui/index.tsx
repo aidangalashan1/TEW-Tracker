@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent } from 'react'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, CSSProperties, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent } from 'react'
 
 export type UIStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
 
@@ -300,4 +300,37 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyLabel = 'No record
       </tbody>
     </table>
   </div>
+}
+
+
+export function Page({ children, className = '', spacing = 'normal' }: {
+  children: ReactNode
+  className?: string
+  spacing?: 'compact' | 'normal' | 'relaxed'
+}) {
+  return <div className={'ui-page ui-page--' + spacing + (className ? ' ' + className : '')}>{children}</div>
+}
+
+export function Grid({ children, columns, minColumnWidth = '180px', gap = 'md', className = '' }: {
+  children: ReactNode
+  columns?: number
+  minColumnWidth?: string
+  gap?: 'sm' | 'md' | 'lg'
+  className?: string
+}) {
+  const style: CSSProperties = {
+    gridTemplateColumns: columns ? 'repeat(' + columns + ', minmax(0, 1fr))' : 'repeat(auto-fit, minmax(min(100%, ' + minColumnWidth + '), 1fr))',
+  }
+  return <div className={'ui-grid ui-grid--gap-' + gap + (className ? ' ' + className : '')} style={style}>{children}</div>
+}
+
+export function Stack({ children, gap = 'md', direction = 'vertical', className = '', align }: {
+  children: ReactNode
+  gap?: 'sm' | 'md' | 'lg'
+  direction?: 'vertical' | 'horizontal'
+  className?: string
+  align?: 'start' | 'center' | 'end' | 'stretch'
+}) {
+  return <div className={'ui-stack ui-stack--' + direction + ' ui-stack--gap-' + gap + (className ? ' ' + className : '')}
+    style={align ? { alignItems: align } : undefined}>{children}</div>
 }
