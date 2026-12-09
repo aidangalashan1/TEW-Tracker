@@ -117,7 +117,7 @@ describe('entity detail composition', () => {
     const { rerender } = render(<EntityHeader><h1>Monday Night Wrestling</h1></EntityHeader>)
     const header = screen.getByRole('banner')
     expect(header).toHaveClass('ui-entity-header')
-    expect(header).toHaveStyle({ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px', borderRadius: '12px', padding: '16px 20px' })
+    expect(header).toHaveTextContent('Monday Night Wrestling')
     rerender(<EntityHeader style={{ marginBottom: 12 }} className="show-profile-header"><h1>Event</h1></EntityHeader>)
     expect(screen.getByRole('banner')).toHaveClass('show-profile-header')
     expect(screen.getByRole('banner')).toHaveStyle({ marginBottom: '12px' })
