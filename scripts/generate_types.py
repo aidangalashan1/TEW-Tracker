@@ -67,6 +67,7 @@ def model_to_ts(model: type[BaseModel], models_map: dict) -> str:
         ('Worker', 'Booking_Skill'): 'number',
         ('TagTeam', 'active'): 'boolean',
         ('Stable', 'members'): '{ uid: number; name: string; picture: string; leader: boolean }[]',
+        ('Belt', 'prestige_history'): 'number[]',
     }
     for fname, field in model_fields.items():
         ann = field.annotation
@@ -129,6 +130,46 @@ def main():
             continue
         output = model_to_ts(model, models_map)
         print(output)
+
+    # API response shapes assembled by domain services rather than represented
+    # by a single Pydantic entity model.
+    print("""export interface BeltHistoryHolder {
+  uid: number;
+  name: string;
+  picture: string;
+}
+
+export interface BeltHistoryEntry {
+  holders: BeltHistoryHolder[];
+  captured: string;
+  lost: string;
+  defences?: number;
+  team_name?: string;
+}
+
+export interface BeltHistoryGroup {
+  belt_uid: number;
+  belt_name: string;
+  belt_picture: string;
+  entries: BeltHistoryEntry[];
+}
+
+export interface PowerRanking {
+  worker_uid: number;
+  name: string;
+  picture: string;
+  score: number;
+  current_score: number;
+  momentum: number;
+  prominence: number;
+  storyline_heat: number;
+  is_champion: boolean;
+  matches_considered: number;
+  rank: number;
+  prev_rank: number | null;
+  delta: number | null;
+}
+""")
 
 
 if __name__ == '__main__':
