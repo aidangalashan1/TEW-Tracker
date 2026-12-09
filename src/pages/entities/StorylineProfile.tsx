@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { EntityHeader } from '../../ui'
+import { EntityHeader, EntityPanel } from '../../ui'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../context/AppContext'
 import useSWR from '../../hooks/useApi'
@@ -112,13 +112,13 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
         )}
       </EntityHeader>
       {sl.description && (
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', marginBottom: 12 }}>
+        <EntityPanel style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>Description</div>
           <div style={{ fontSize: 13, color: '#fff', lineHeight: 1.5 }}>{sl.description}</div>
-        </div>
+        </EntityPanel>
       )}
       {sl.workers && sl.workers.length > 0 && (
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', marginBottom: 12 }}>
+        <EntityPanel style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Involved Workers ({sl.workers.length})</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {sl.workers.map((w: any) => (
@@ -141,7 +141,7 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
           groups.set(key, arr)
         }
         return (
-          <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', marginBottom: 12 }}>
+          <EntityPanel style={{ marginBottom: 12 }}>
             <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Past Segments ({pastSegments.length})</div>
             <div style={{ maxHeight: 300, overflowY: 'auto' }}>
               {[...groups.entries()].map(([key, segs]) => (
@@ -158,7 +158,7 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
                 </div>
               ))}
             </div>
-          </div>
+          </EntityPanel>
         )
       })()}
       <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
@@ -201,6 +201,6 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
         />,
         document.body
       )}
-    </div>
+    </EntityPanel>
   )
 }
