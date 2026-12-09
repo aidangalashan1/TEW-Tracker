@@ -80,3 +80,18 @@
 .ui-tabs__panel{min-width:0;padding-top:12px}
 .ui-toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;flex-wrap:wrap}
 .ui-toolbar__group{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+
+
+/* Data tables */
+.ui-data-table-wrap{width:100%;min-width:0;overflow:auto;border:1px solid var(--border-color);border-radius:var(--border-radius)}
+.ui-data-table{width:100%;border-collapse:collapse;font-size:11px;text-align:left}
+.ui-data-table th{position:sticky;top:0;z-index:1;padding:9px 10px;background:var(--bg-secondary);border-bottom:1px solid var(--border-color);color:var(--text-secondary);font-size:10px;font-weight:700;letter-spacing:.35px;text-transform:uppercase;white-space:nowrap}
+.ui-data-table td{padding:8px 10px;border-bottom:1px solid rgba(42,51,80,.65);color:var(--text-primary);vertical-align:middle}
+.ui-data-table tbody tr:last-child td{border-bottom:0}
+.ui-data-table tbody tr:hover{background:rgba(255,255,255,.025)}
+.ui-data-table__sort{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
+.ui-data-table__sort:hover{color:var(--text-primary)}
+.ui-data-table__sort:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}
+.ui-data-table__sort span{color:var(--accent);font-size:11px}
+.ui-data-table__empty{height:96px;color:var(--text-muted)!important;text-align:center!important}
+.ui-data-table__caption{padding:8px 10px;color:var(--text-secondary);font-size:10px;text-align:left}
