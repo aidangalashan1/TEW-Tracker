@@ -11,6 +11,7 @@ let shutdownPromise = null
 let isQuitting = false
 let backendExpectedStop = false
 let backendRestartTimer = null
+let backendStableTimer = null
 let backendRestartAttempts = 0
 let mainWindow = null
 // Popped-out page windows (see openPopoutWindow) — tracked only so they can
@@ -246,6 +247,17 @@ function waitForHealth(retries = 30, delay = 500, expectedChild = null) {
   })
 }
 
+function markBackendHealthy() {
+  if (backendStableTimer) clearTimeout(backendStableTimer)
+  // Only reset the crash backoff after the process has remained healthy for
+  // a while; a backend that repeatedly crashes just after startup must not
+  // create a rapid restart loop.
+  backendStableTimer = setTimeout(() => {
+    backendRestartAttempts = 0
+    backendStableTimer = null
+  }, 30000)
+}
+
 function scheduleBackendRestart() {
   if (isQuitting || backendExpectedStop || backendRestartTimer) return
 
@@ -260,7 +272,7 @@ function scheduleBackendRestart() {
     const child = startPythonBackend()
     try {
       await waitForHealth(30, 500, child)
-      backendRestartAttempts = 0
+      markBackendHealthy()
       appendLog('PYTHON backend recovered successfully')
     } catch (err) {
       appendLog(`PYTHON backend restart failed: ${err?.message || err}`)
@@ -345,6 +357,10 @@ function startPythonBackend() {
   child.on('close', (c) => {
     console.log(`[Python] exited with code ${c}`)
     if (pythonProcess === child) pythonProcess = null
+    if (backendStableTimer) {
+      clearTimeout(backendStableTimer)
+      backendStableTimer = null
+    }
     if (!backendExpectedStop && !isQuitting) scheduleBackendRestart()
   })
   return child
@@ -487,7 +503,7 @@ async function createWindow() {
       console.log(`[Electron] Using backend port ${API_PORT}`)
       try {
         await waitForHealth(30, 500, child)
-        backendRestartAttempts = 0
+        markBackendHealthy()
         console.log('[Electron] Python backend is ready')
       } catch (e) {
         appendLog(`PYTHON initial startup failed: ${e?.message || e}`)
