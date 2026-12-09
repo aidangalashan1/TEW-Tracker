@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   frontend:
     name: Lint & typecheck (frontend)
@@ -37,6 +40,18 @@ jobs:
         run: node --check electron/main.js
       - name: Unit tests
         run: npm run test
+      - name: Commit refreshed npm lockfile
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "The committed npm lockfile is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Refresh npm lockfile"
+          git push origin "HEAD:${GITHUB_HEAD_REF}"
       - name: Upload refreshed lockfile
         if: always()
         uses: actions/upload-artifact@v4
