@@ -39,6 +39,7 @@ export function Sidebar() {
             key={page.id}
             className={`nav-item ${currentPage === page.id ? 'active' : ''} ${dragIndex === idx ? 'dragging' : ''} ${dropIndex === idx ? 'drop-target' : ''}`}
             role="button"
+            aria-label={page.label}
             tabIndex={0}
             aria-current={currentPage === page.id ? 'page' : undefined}
             onClick={() => setCurrentPage(page.id)}
