@@ -352,9 +352,10 @@
   align-items: center;
 }
 .page-tab-dropdown__chevron {
-  color: inherit;
-  font-size: 12px;
-  line-height: 1;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  filter: brightness(0) invert(1);
 }
 .page-tab-dropdown__menu {
   position: absolute;
