@@ -128,7 +128,9 @@ describe('shared dialog shell', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Inner action' }))
     expect(onClose).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }))
+    fireEvent.click(document.querySelector('.modal-overlay')!)
     expect(onClose).toHaveBeenCalledOnce()
+    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }))
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 })
