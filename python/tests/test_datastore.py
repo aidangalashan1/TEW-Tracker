@@ -121,3 +121,28 @@ def test_lazy_groups_load_on_access(save_path):
     # A group is marked loaded only after access.
     assert "belts" in store._loaded
     assert "match_log" not in store._loaded            # never touched above
+
+
+
+def test_settled_mtime_returns_when_file_stops_changing(monkeypatch, tmp_path):
+    values = iter([10.0, 10.0])
+    monkeypatch.setattr(datastore._watcher_stop, "wait", lambda _delay: False)
+    monkeypatch.setattr(datastore.os.path, "getmtime", lambda _path: next(values))
+
+    assert datastore._settled_mtime(str(tmp_path / "save.mdb"), 10.0) == 10.0
+
+
+def test_settled_mtime_retries_until_file_stops_changing(monkeypatch, tmp_path):
+    values = iter([11.0, 12.0, 12.0])
+    monkeypatch.setattr(datastore._watcher_stop, "wait", lambda _delay: False)
+    monkeypatch.setattr(datastore.os.path, "getmtime", lambda _path: next(values))
+
+    assert datastore._settled_mtime(str(tmp_path / "save.mdb"), 10.0) == 12.0
+
+
+def test_settled_mtime_rejects_file_that_never_stops_changing(monkeypatch, tmp_path):
+    values = iter([11.0, 12.0, 13.0])
+    monkeypatch.setattr(datastore._watcher_stop, "wait", lambda _delay: False)
+    monkeypatch.setattr(datastore.os.path, "getmtime", lambda _path: next(values))
+
+    assert datastore._settled_mtime(str(tmp_path / "save.mdb"), 10.0) is None
