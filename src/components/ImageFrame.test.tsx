@@ -43,8 +43,8 @@ describe('ImageFrame', () => {
 
   it('forwards click events without changing their propagation semantics', () => {
     const onClick = vi.fn()
-    const { getByRole } = render(<ImageFrame src="/portrait.png" size={20} onClick={onClick} />)
-    fireEvent.click(getByRole('img'))
+    const { container } = render(<ImageFrame src="/portrait.png" size={20} onClick={onClick} />)
+    fireEvent.click(container.querySelector('img')!)
     expect(onClick).toHaveBeenCalledOnce()
   })
 })
