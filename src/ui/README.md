@@ -50,4 +50,4 @@ The library stylesheet is loaded once from src/styles/global.css. It uses the ex
 - DiaryTab now uses PageScaffold for its content/scroll region and FilterBar for its existing entry-count/action row. The legacy padding, filter-bar styling, table markup and row interactions are retained.
 - ScheduleTab now uses PageScaffold for its content/scroll region, retaining its existing 20px padding, month grouping, show rows, logo fallback and Add Segment action.
 - The ScheduleTab migration also removed a duplicated empty-state message that was rendered twice when no shows were scheduled.
-- These are structural migrations only. Do not use PageScaffold as a reason to force identical page headers or filter controls onto screens with different navigation and density requirements.
+- These are structural migrations only. Do not use PageScaffold as a reason to force identical page headers or filter controls onto screens with different navigation and density requirements. Next page-level candidates are the recurring roster/storyline/arc filter rows and dashboard summary regions; audit each for existing CSS and interaction differences before migrating.
