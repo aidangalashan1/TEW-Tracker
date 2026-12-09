@@ -26,7 +26,7 @@ export function Sidebar() {
   return (
     <div className="sidebar">
       <div className="sidebar-logo">
-        <img src={calendarIcon} alt="" style={{ width: 24, height: 24, filter: 'brightness(0) invert(0.6)' }} />
+        <img src={calendarIcon} alt="" className="sidebar-logo-icon" />
         <div>
           <div className="sidebar-logo-text">{gameInfo?.current_date ? fmtDateOrdinal(gameInfo.current_date) : '—'}</div>
         </div>
@@ -65,7 +65,7 @@ export function Sidebar() {
             }}
           >
             <span className="nav-item-icon">📄</span>
-            <span style={{ flex: 1 }}>{page.label}</span>
+            <span className="nav-item-label">{page.label}</span>
             {page.id !== 'entity-module-worker-list' && page.id !== 'booking' && (
               <button
                 className="nav-item-remove"
@@ -85,7 +85,7 @@ export function Sidebar() {
             role="button" tabIndex={0} onClick={() => setCurrentPage('ui-showcase')}
             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setCurrentPage('ui-showcase') } }}>
             <span className="nav-item-icon">◇</span>
-            <span style={{ flex: 1 }}>UI Component Library</span>
+            <span className="nav-item-label">UI Component Library</span>
           </div>
         )}
         <div className="nav-item nav-item-add" onClick={() => setShowAddPage(true)}>
@@ -96,12 +96,12 @@ export function Sidebar() {
 
       {showAddPage && (
         <div className="modal-overlay" onClick={() => setShowAddPage(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 360 }}>
+          <div className="modal sidebar-dialog sidebar-dialog--add" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <span className="modal-title">Add Page</span>
               <button className="modal-close" onClick={() => setShowAddPage(false)}>✕</button>
             </div>
-            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="modal-body sidebar-dialog__body sidebar-dialog__body--stacked">
               <input
                 className="input"
                 placeholder="Page name"
@@ -122,7 +122,7 @@ export function Sidebar() {
             <div className="modal-header">
               <span className="modal-title">Quit TEW Tracker?</span>
             </div>
-            <div className="modal-body" style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+            <div className="modal-body sidebar-dialog__body sidebar-dialog__body--centered">
               <button className="btn primary" onClick={() => {
                 const ea = (window as any).electronAPI
                 if (ea?.quitApp) ea.quitApp()
@@ -140,9 +140,9 @@ export function Sidebar() {
             <div className="modal-header">
               <span className="modal-title">Return to Home?</span>
             </div>
-            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
-              <p style={{ margin: 0 }}>This will disconnect the current save. You can load it again from Home.</p>
-              <div style={{ display: 'flex', gap: 12 }}>
+            <div className="modal-body sidebar-dialog__body sidebar-dialog__body--centered sidebar-dialog__body--aligned sidebar-dialog__body--stacked">
+              <p className="sidebar-dialog__message">This will disconnect the current save. You can load it again from Home.</p>
+              <div className="sidebar-dialog__actions">
                 <button className="btn primary" onClick={() => { setShowHomeConfirm(false); disconnectFromDb() }}>Yes</button>
                 <button className="btn" onClick={() => setShowHomeConfirm(false)}>No</button>
               </div>
@@ -153,15 +153,15 @@ export function Sidebar() {
 
       <div className="sidebar-actions">
         <button className="sidebar-action-btn" onClick={() => { if (db.connected) setShowHomeConfirm(true); else setCurrentPage('welcome') }}>
-          <img src={homeIcon} alt="Home" style={{ width: 18, height: 18 }} />
+          <img src={homeIcon} alt="Home" className="sidebar-action-btn__icon" />
           <span>Home</span>
         </button>
         <button className="sidebar-action-btn" onClick={() => setCurrentPage('settings')}>
-          <img src={settingsIcon} alt="Settings" style={{ width: 18, height: 18 }} />
+          <img src={settingsIcon} alt="Settings" className="sidebar-action-btn__icon" />
           <span>Settings</span>
         </button>
         <button className="sidebar-action-btn sidebar-action-close" onClick={() => setShowCloseConfirm(true)}>
-          <img src={closeIcon} alt="Close" style={{ width: 18, height: 18 }} />
+          <img src={closeIcon} alt="Close" className="sidebar-action-btn__icon" />
           <span>Close</span>
         </button>
       </div>
