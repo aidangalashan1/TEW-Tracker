@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { EntityHeader } from '../../../ui'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../../context/AppContext'
 import { api, ArcItem, PlannedStoryline, ShowRef, UpcomingShow, PastShow } from '../../../api'
@@ -301,7 +302,7 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
 
   return (
     <div style={{ padding: 20, overflow: 'auto', height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader>
         <div style={{ flex: 1 }}>
           {editingName ? (
             <input
@@ -317,7 +318,7 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
             </div>
           )}
         </div>
-      </div>
+      </EntityHeader>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
