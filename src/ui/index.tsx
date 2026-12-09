@@ -11,10 +11,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   trailing?: ReactNode
 }
 
-export function Button({ variant = 'secondary', size = 'md', loading = false, leading, trailing, disabled, className = '', children, ...props }: ButtonProps) {
+export function Button({ variant = 'secondary', size = 'md', loading = false, leading, trailing, disabled, type = 'button', className = '', children, ...props }: ButtonProps) {
   return (
     <button className={'ui-button ui-button--' + variant + ' ui-button--' + size + (className ? ' ' + className : '')}
-      disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+      type={type} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
       {loading ? <span className="ui-spinner" aria-hidden="true" /> : leading}
       <span>{children}</span>
       {!loading && trailing}
