@@ -1,7 +1,53 @@
 import { useId, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, CSSProperties, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent } from 'react'
 
 export type UIStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
+
+
+export interface DialogProps {
+  title: ReactNode
+  children: ReactNode
+  onClose: () => void
+  footer?: ReactNode
+  maxWidth?: CSSProperties['maxWidth']
+  bodyStyle?: CSSProperties
+  className?: string
+}
+
+/**
+ * Shared shell for the application's established modal treatment.
+ * Deliberately reuses the legacy modal class names so adopting the shell
+ * does not impose a new appearance on existing feature dialogs.
+ */
+export function Dialog({ title, children, onClose, footer, maxWidth, bodyStyle, className = '' }: DialogProps) {
+  const titleId = useId()
+  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation()
+    onClose()
+  }
+
+  return createPortal(
+    <div className="modal-overlay" onClick={handleBackdropClick}>
+      <div
+        className={'modal' + (className ? ' ' + className : '')}
+        style={maxWidth ? { maxWidth } : undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={event => event.stopPropagation()}
+      >
+        <div className="modal-header">
+          <span className="modal-title" id={titleId}>{title}</span>
+          <button className="modal-close" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
+        </div>
+        <div className="modal-body" style={bodyStyle}>{children}</div>
+        {footer}
+      </div>
+    </div>,
+    document.body,
+  )
+}
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
