@@ -126,4 +126,4 @@
 .ui-entity-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;background:var(--bg-secondary);border-radius:12px;padding:16px 20px;min-width:0}
 
 /* Reusable detail-page content surface; matches the established legacy panels. */
-.ui-entity-panel{min-width:0;background:var(--bg-secondary);border-radius:8px;padding:12px 16px}
+.ui-entity-panel{background:var(--bg-secondary);border-radius:8px;padding:12px 16px}
