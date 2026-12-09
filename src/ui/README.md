@@ -1,0 +1,27 @@
+# Shared UI library
+
+Reusable React UI primitives live in src/ui/. Import from the barrel file.
+
+## Principles
+- Build new pages from these shared primitives before creating page-specific equivalents.
+- Keep the existing TEW Tracker visual language and CSS variables; do not introduce a competing theme or UI framework.
+- Prefer semantic variants and explicit props over one-off inline styling.
+- Components provide presentation and accessible interaction primitives. Data fetching, navigation, domain rules and page state remain in their owning feature.
+- Add a primitive here only when it is reusable across multiple features. Keep specialised worker, company and booking concepts in domain components.
+- Preserve existing class names and styles while migrating. A migration should not change behaviour unless that change is intentional and tested.
+
+## Available primitives
+- Button and IconButton: consistent actions, sizes, focus states and disabled/loading behaviour.
+- Badge: neutral and semantic status labels.
+- Card: standard bordered surface.
+- PageHeader and Section: shared page and section hierarchy.
+- StatCard: dashboard metric display.
+- EmptyState and LoadingState: consistent asynchronous and no-data states.
+- SearchInput: controlled search field with optional clear action.
+- Divider: standard separator.
+
+## Styling
+The library stylesheet is loaded once from src/styles/global.css. It uses the existing design tokens in design-tokens.css; do not import ui.css from individual pages.
+
+## Next additions
+Add shared form controls, tabs, modal/drawer primitives, table patterns and TEW-specific worker/company components as their existing implementations are audited and consolidated. Avoid copying bespoke page behaviour into generic primitives.
