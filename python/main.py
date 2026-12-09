@@ -1,11 +1,8 @@
 import os
 import sys
-import time
-import threading
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.middleware.base import BaseHTTPMiddleware
 
 # Ensure the python/ directory is on sys.path whether running as script or bundled exe
 _this_dir = os.path.dirname(os.path.abspath(__file__))
@@ -31,15 +28,7 @@ from domains.diary.diary_router import router as diary_router
 from domains.collateral.collateral_router import router as collateral_router
 from core.errors import register_error_handlers
 
-_last_request = time.time()
-_watchdog_started = False
-
-class WatchdogMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next):
-        global _last_request
-        _last_request = time.time()
-        response = await call_next(request)
-        return response
+_uvicorn_server = None
 
 app = FastAPI(title="TEW Tracker API", version="1.0.0")
 register_error_handlers(app)
@@ -53,7 +42,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.add_middleware(WatchdogMiddleware)
 
 app.include_router(game_router)
 app.include_router(worker_router)
@@ -91,18 +79,14 @@ def all_feds():
 
 @app.post("/api/system/shutdown", include_in_schema=False)
 def shutdown():
-    import subprocess
-    def _kill():
-        for port in (5173, 8567):
-            try:
-                subprocess.run(
-                    ["powershell", "-Command",
-                     f"Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess | ForEach-Object {{ Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }}"],
-                    capture_output=True, timeout=5)
-            except Exception:
-                pass
-        os._exit(0)
-    threading.Thread(target=_kill, daemon=True).start()
+    """Ask this backend's own Uvicorn server to stop gracefully.
+
+    Electron owns the child process and is responsible for waiting for it to
+    exit (and, if necessary, terminating that specific child). Never discover
+    or terminate processes by port: those ports may belong to unrelated apps.
+    """
+    if _uvicorn_server is not None:
+        _uvicorn_server.should_exit = True
     return {"ok": True}
 
 
@@ -112,20 +96,10 @@ def shutdown():
 if __name__ == "__main__":
     port = int(os.environ.get("TEW_API_PORT", "8567"))
 
-    def watchdog():
-        global _watchdog_started
-        _watchdog_started = True
-        TIMEOUT = 600
-        while True:
-            time.sleep(10)
-            if time.time() - _last_request > TIMEOUT:
-                os._exit(0)
-
-    t = threading.Thread(target=watchdog, daemon=True)
-    t.start()
-
     try:
-        uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
+        config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="info")
+        _uvicorn_server = uvicorn.Server(config)
+        _uvicorn_server.run()
     except OSError as e:
         print(f"ERROR: Port {port} is already in use ({e}).")
         print("Make sure only one instance of the backend is running.")
