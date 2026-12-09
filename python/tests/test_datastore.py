@@ -146,3 +146,87 @@ def test_settled_mtime_rejects_file_that_never_stops_changing(monkeypatch, tmp_p
     monkeypatch.setattr(datastore.os.path, "getmtime", lambda _path: next(values))
 
     assert datastore._settled_mtime(str(tmp_path / "save.mdb"), 10.0) is None
+
+
+def test_group_attributes_are_published_only_after_complete_load(monkeypatch, tmp_path):
+    import threading
+
+    group = "test_atomic_group"
+    attrs = ["atomic_first", "atomic_second"]
+    monkeypatch.setitem(datastore.DataStore._GROUPS, group, (attrs, "_load_atomic_group"))
+    for attr in attrs:
+        monkeypatch.setitem(datastore.DataStore._ATTR_GROUP, attr, group)
+
+    started = threading.Event()
+    release = threading.Event()
+
+    def loader(self, _cursor):
+        self.atomic_first = "ready"
+        started.set()
+        assert release.wait(timeout=2)
+        self.atomic_second = "ready"
+
+    class Cursor:
+        def close(self):
+            pass
+
+    class Connection:
+        def cursor(self):
+            return Cursor()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(datastore.DataStore, "_load_atomic_group", loader, raising=False)
+    store = datastore.DataStore(str(tmp_path / "unused.mdb"))
+    monkeypatch.setattr(store, "_temp_conn", lambda: Connection())
+
+    thread = threading.Thread(target=store._ensure, args=(group,))
+    thread.start()
+    assert started.wait(timeout=2)
+
+    # The staging loader has populated its first value, but neither value is
+    # visible on the live store until the complete group is ready.
+    assert "atomic_first" not in store.__dict__
+    assert "atomic_second" not in store.__dict__
+
+    release.set()
+    thread.join(timeout=2)
+    assert not thread.is_alive()
+    assert store.atomic_first == "ready"
+    assert store.atomic_second == "ready"
+    assert group in store._loaded
+
+
+def test_failed_group_load_does_not_publish_partial_attributes(monkeypatch, tmp_path):
+    group = "test_failed_group"
+    attrs = ["failed_first", "failed_second"]
+    monkeypatch.setitem(datastore.DataStore._GROUPS, group, (attrs, "_load_failed_group"))
+    for attr in attrs:
+        monkeypatch.setitem(datastore.DataStore._ATTR_GROUP, attr, group)
+
+    def loader(self, _cursor):
+        self.failed_first = "partial"
+        raise RuntimeError("simulated table read failure")
+
+    class Cursor:
+        def close(self):
+            pass
+
+    class Connection:
+        def cursor(self):
+            return Cursor()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(datastore.DataStore, "_load_failed_group", loader, raising=False)
+    store = datastore.DataStore(str(tmp_path / "unused.mdb"))
+    monkeypatch.setattr(store, "_temp_conn", lambda: Connection())
+
+    with pytest.raises(RuntimeError, match="simulated table read failure"):
+        store._ensure(group)
+
+    assert "failed_first" not in store.__dict__
+    assert "failed_second" not in store.__dict__
+    assert group not in store._loaded
