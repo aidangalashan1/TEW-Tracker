@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { EntityHeader } from '../../ui'
+import { EntityHeader, EntityPanel } from '../../ui'
 import { useMemo } from 'react'
 import { useApp } from '../../context/AppContext'
 import useSWR from '../../hooks/useApi'
@@ -80,7 +80,7 @@ export function PastShowProfile({ pastCardUid }: { pastCardUid: number }) {
       </div>
 
       {show.matches && show.matches.length > 0 && (
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
             Segments ({show.matches.length})
           </div>
@@ -147,6 +147,6 @@ export function PastShowProfile({ pastCardUid }: { pastCardUid: number }) {
           </div>
         </div>
       )}
-    </div>
+    </EntityPanel>
   )
 }
