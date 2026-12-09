@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { createPortal } from 'react-dom'
+import { Dialog } from '../../../ui'
 import { useApp } from '../../../context/AppContext'
 import { api, ArcItem, ArcStatus, PlannedStoryline, UpcomingShow } from '../../../api'
 import type { Worker, Belt } from '../../../api-types'
@@ -115,8 +116,6 @@ export function ArcItemModal({ ownerWorker, fedUid, item, isNew, onSave, onAddSu
   // document.body itself — React bubbles synthetic events along the
   // component tree, not the DOM tree, so an un-stopped backdrop click here
   // would also reach a parent modal's own overlay handler if one exists.
-  const cancelSelf = (e: React.MouseEvent) => { e.stopPropagation(); onCancel() }
-
   if (editorShow) {
     return createPortal(
       <CardEditor
@@ -128,14 +127,19 @@ export function ArcItemModal({ ownerWorker, fedUid, item, isNew, onSave, onAddSu
     )
   }
 
-  return createPortal(
-    <div className="modal-overlay" onClick={cancelSelf}>
-      <div className="modal" style={{ maxWidth: 560 }} onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <span className="modal-title">{isNew ? 'New Arc / Goal' : (draft.text || 'Arc / Goal')}</span>
-          <button className="modal-close" onClick={onCancel}>×</button>
+  return (
+    <Dialog
+      title={isNew ? 'New Arc / Goal' : (draft.text || 'Arc / Goal')}
+      onClose={onCancel}
+      maxWidth={560}
+      bodyStyle={{ padding: 14, maxHeight: 520, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}
+      footer={
+        <div className="flex justify-end gap-2" style={{ padding: '10px 14px', borderTop: '1px solid var(--border-color)' }}>
+          <button className="manage-view-btn" onClick={onCancel}>Cancel</button>
+          <button className="btn primary" disabled={!canConfirm} onClick={handleConfirm} title={canConfirm ? '' : 'Enter a name first'}>Confirm</button>
         </div>
-        <div className="modal-body" style={{ padding: 14, maxHeight: 520, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      }
+    >
 
           {/* Name & description */}
           <div>
@@ -355,13 +359,5 @@ export function ArcItemModal({ ownerWorker, fedUid, item, isNew, onSave, onAddSu
               </div>
             )}
           </div>
-        </div>
-        <div className="flex justify-end gap-2" style={{ padding: '10px 14px', borderTop: '1px solid var(--border-color)' }}>
-          <button className="manage-view-btn" onClick={onCancel}>Cancel</button>
-          <button className="btn primary" disabled={!canConfirm} onClick={handleConfirm} title={canConfirm ? '' : 'Enter a name first'}>Confirm</button>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  )
+    </Dialog>
 }
