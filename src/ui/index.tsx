@@ -380,3 +380,46 @@ export function Stack({ children, gap = 'md', direction = 'vertical', className 
   return <div className={'ui-stack ui-stack--' + direction + ' ui-stack--gap-' + gap + (className ? ' ' + className : '')}
     style={align ? { alignItems: align } : undefined}>{children}</div>
 }
+
+export interface PageScaffoldProps {
+  /** Optional page-level heading, tabs or other top-of-page content. */
+  header?: ReactNode
+  /** Optional primary controls row, typically filters and page actions. */
+  toolbar?: ReactNode
+  children: ReactNode
+  className?: string
+  contentClassName?: string
+  contentStyle?: CSSProperties
+  /** Controls the content region only; header and toolbar remain in normal flow. */
+  overflow?: 'auto' | 'hidden' | 'visible'
+}
+
+/**
+ * Page-level composition shell for feature screens.
+ * It standardises the flex/scroll contract without imposing a new visual
+ * treatment on legacy pages; callers continue to own their spacing and skin.
+ */
+export function PageScaffold({
+  header, toolbar, children, className = '', contentClassName = '',
+  contentStyle, overflow = 'auto',
+}: PageScaffoldProps) {
+  return (
+    <div className={'ui-page-scaffold' + (className ? ' ' + className : '')}>
+      {header && <div className="ui-page-scaffold__header">{header}</div>}
+      {toolbar && <div className="ui-page-scaffold__toolbar">{toolbar}</div>}
+      <div className={'ui-page-scaffold__content' + (contentClassName ? ' ' + contentClassName : '')}
+        style={{ overflow, ...contentStyle }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** Shared semantic wrapper for page-level search, filters, counts and actions. */
+export function FilterBar({ children, className = '', as: Element = 'div' }: {
+  children: ReactNode
+  className?: string
+  as?: 'div' | 'section' | 'form'
+}) {
+  return <Element className={'filter-bar ui-filter-bar' + (className ? ' ' + className : '')}>{children}</Element>
+}
