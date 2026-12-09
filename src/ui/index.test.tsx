@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Badge, Button, Checkbox, DataTable, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle } from './index'
+import { Badge, Button, Checkbox, DataTable, Dialog, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle } from './index'
 
 describe('shared UI primitives', () => {
   it('prevents interaction while a button is loading', () => {
@@ -108,5 +108,27 @@ describe('shared page composition', () => {
     expect(screen.getByText('Second').closest('.ui-stack')).toBeInTheDocument()
     expect(screen.getByText('First').closest('.ui-page')).toHaveClass('ui-page--compact')
     expect(screen.getByText('First').closest('.ui-grid')).toHaveStyle({ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' })
+  })
+})
+
+
+describe('shared dialog shell', () => {
+  it('keeps the legacy modal structure and closes only from the backdrop or close control', () => {
+    const onClose = vi.fn()
+    render(<Dialog title="Edit Segment" onClose={onClose} maxWidth={560} bodyStyle={{ padding: 14 }}>
+      <p>Dialog content</p>
+      <button type="button">Inner action</button>
+    </Dialog>)
+
+    const dialog = screen.getByRole('dialog', { name: 'Edit Segment' })
+    expect(dialog).toHaveClass('modal')
+    expect(dialog).toHaveStyle({ maxWidth: '560px' })
+    expect(dialog.querySelector('.modal-header')).toBeTruthy()
+    expect(dialog.querySelector('.modal-body')).toHaveStyle({ padding: 14 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Inner action' }))
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }))
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })
