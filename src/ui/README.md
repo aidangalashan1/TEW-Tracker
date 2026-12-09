@@ -47,7 +47,7 @@ The library stylesheet is loaded once from src/styles/global.css. It uses the ex
 
 
 ### Entity detail composition
-- `EntityPanel` provides the repeated secondary-surface content panel used inside entity detail pages. Its defaults retain the legacy `var(--bg-secondary)` background, 8px radius and `12px 16px` padding; callers retain control of section contents and can use scoped style/class overrides for spacing or flex layout.
+- `EntityPanel` provides the repeated secondary-surface content panel used inside entity detail pages. Its defaults retain the legacy `var(--bg-secondary)` background, 8px radius and `12px 16px` padding; callers retain control of section contents and can use scoped style/class overrides for spacing or flex layout. It is now used for the repeated panels in ShowProfile, StorylineProfile, PastShowProfile, EventProfile and PlannedStorylineProfile; page-specific contents and behaviour remain in their owning views.
 - `EntityHeader` provides the established identity/hero panel used across worker-adjacent show, episode and storyline detail views. Its default measurements match the existing 16px gap, 20px bottom spacing, secondary background, 12px radius and `16px 20px` padding. Callers own the contents and can apply scoped style/class overrides where a profile differs.
 - ShowProfile, StorylineProfile, PlannedStorylineProfile, ShowEpisodeProfile, PastShowProfile, EventProfile and BeltProfile now use EntityHeader. BeltProfile supplies a scoped 12px bottom margin to preserve its original spacing. Only the repeated outer panel is shared; entity-specific logos, metadata, ratings, actions and information density remain in their original pages.
 
