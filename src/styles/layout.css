@@ -340,3 +340,45 @@
   border-bottom-color: #fff;
 }
 
+
+/* Shared hover menu for the workspace's page-level dropdown tabs. */
+.page-tab-dropdown {
+  position: relative;
+  gap: 5px;
+}
+.page-tab-dropdown__label,
+.page-tab-dropdown__chevron {
+  display: inline-flex;
+  align-items: center;
+}
+.page-tab-dropdown__chevron {
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+}
+.page-tab-dropdown__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  min-width: 170px;
+  padding: 4px;
+  background: var(--bg-card);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.page-tab-dropdown__item {
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.page-tab-dropdown__item:hover {
+  background: var(--bg-hover);
+}
+.page-tab-dropdown__item.is-selected {
+  color: var(--accent);
+  background: var(--bg-tertiary);
+}
