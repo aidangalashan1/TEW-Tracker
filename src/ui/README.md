@@ -9,6 +9,10 @@ Reusable React UI primitives live in src/ui/. Import from the barrel file.
 - Components provide presentation and accessible interaction primitives. Data fetching, navigation, domain rules and page state remain in their owning feature.
 - Add a primitive here only when it is reusable across multiple features. Keep specialised worker, company and booking concepts in domain components.
 - Preserve existing class names and styles while migrating. A migration should not change behaviour unless that change is intentional and tested.
+- Treat the currently shipped page as the visual source of truth. Shared primitives must adapt to established page measurements, not force a redesign.
+- Migrate one page at a time. Keep specialised controls, virtualised tables, dense data layouts and feature-specific interactions in place unless a separate audit proves a shared replacement is equivalent.
+- Before accepting a migration, compare the old and new page at the same window size and UI scale. Check typography, spacing, surface colours, borders, density, alignment, responsive behaviour, keyboard interaction and all existing actions.
+- If a shared primitive's default styling differs from an established page, use a narrowly-scoped compatibility class while migrating. Do not silently change the default primitive to suit one page or restyle the old page to fit the primitive.
 
 ## Available primitives
 - Page, Grid and Stack: standard page spacing and responsive layout composition.
@@ -24,5 +28,9 @@ Reusable React UI primitives live in src/ui/. Import from the barrel file.
 ## Styling
 The library stylesheet is loaded once from src/styles/global.css. It uses the existing design tokens in design-tokens.css; do not import ui.css from individual pages.
 
-## Next additions
-Next, audit existing modal/dialog and complex table implementations before consolidating them. DataTable is the baseline for straightforward tabular views; virtualised roster tables, server-side sorting and advanced column management should remain specialised until their shared requirements are mapped. Add TEW-specific worker/company components only after identifying stable domain presentation patterns. The showcase component is available as UIShowcase from src/ui/Showcase; it should be exposed through a developer-only route once the app's navigation and route conventions are confirmed. Avoid copying bespoke page behaviour into generic primitives.
+## Migration notes
+- Settings is the first low-risk page-shell migration. Its existing 22px heading, 13px muted subtitle, 20px header spacing, 16px card padding and 4px card radius are retained through page-scoped compatibility styles. The settings controls, section layout, profile manager and all handlers remain unchanged.
+- The worker roster is not a suitable first migration target: its dense roster view, advanced filtering/column behaviour and performance-sensitive table need a dedicated audit before any replacement is considered.
+- Worker profiles contain domain-specific sections and presentation components; retain those until a component-by-component visual mapping is available.
+- Existing modal/dialog implementations should be audited before consolidation. DataTable is only a baseline for straightforward tables; virtualised roster tables, server-side sorting and advanced column management remain specialised until their requirements are mapped.
+- Add TEW-specific worker/company components only after identifying stable domain presentation patterns. Avoid copying bespoke page behaviour into generic primitives.
