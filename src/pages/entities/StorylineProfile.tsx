@@ -130,7 +130,7 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
               </span>
             ))}
           </div>
-        </div>
+        </EntityPanel>
       )}
       {pastSegments.length > 0 && (() => {
         const groups = new Map<string, typeof pastSegments>()
