@@ -6,6 +6,7 @@ import useSWR from '../../../hooks/useApi'
 import { usePersistedState } from '../../../hooks/usePersistedState'
 import { ratingColor } from '../../../lib/colors'
 import { BeatsPlannerTab } from './BeatsPlannerTab'
+import { PageScaffold } from '../../../ui'
 
 export function StorylinesTab() {
   const { focusedFed, playerFed, img, navigateToEntity, storylinesSubTab: subTab } = useApp()
@@ -124,7 +125,7 @@ export function StorylinesTab() {
   const past = data ? (data.storylines || []).filter((sl: any) => !sl.furthered && sl.heat < 1) : []
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 20 }}>
+    <PageScaffold contentStyle={{ padding: 20, overflow: 'auto', boxSizing: 'border-box' }}>
       {subTab === 'list' && (
         <div className="flex justify-end gap-2 mb-2">
           <button className="manage-view-btn" onClick={createStoryline} disabled={creatingStoryline}>{creatingStoryline ? 'Creating…' : '+ New Planned Storyline'}</button>
@@ -239,6 +240,6 @@ export function StorylinesTab() {
         </div>,
         document.body
       )}
-    </div>
+    </PageScaffold>
   )
 }
