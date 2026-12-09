@@ -106,3 +106,11 @@
 .ui-stack--vertical{flex-direction:column}
 .ui-stack--horizontal{flex-direction:row;flex-wrap:wrap}
 .ui-stack--gap-sm{gap:8px}.ui-stack--gap-md{gap:12px}.ui-stack--gap-lg{gap:18px}
+
+
+/* Legacy-page adapters: let shared primitives wrap an established page without
+   changing its original measurements or visual hierarchy during migration. */
+.settings-page-header{margin-bottom:20px}
+.settings-page-header .ui-page-header__title{font-size:22px;line-height:normal}
+.settings-page-header .ui-page-header__description{margin-top:4px;color:var(--text-muted);font-size:13px}
+.settings-page-card{padding:16px;margin-bottom:12px;border-radius:var(--border-radius)}
