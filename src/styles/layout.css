@@ -383,3 +383,93 @@
   color: var(--accent);
   background: var(--bg-tertiary);
 }
+
+/* TopBar entity pickers — shared menu surfaces, row rhythm and selected states. */
+.topbar-roster-menu,
+.topbar-company-menu {
+  z-index: 1000;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.topbar-roster-menu {
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  min-width: 250px;
+  max-height: 400px;
+  background: var(--bg-secondary);
+}
+.topbar-company-menu {
+  position: fixed;
+  max-height: 300px;
+  padding: 4px;
+  background: var(--bg-card);
+}
+.topbar-roster-menu__item,
+.topbar-company-menu__item {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.topbar-roster-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.topbar-roster-menu__item:hover {
+  background: var(--bg-tertiary);
+}
+.topbar-roster-menu__item.is-selected {
+  background: var(--accent);
+  color: #fff;
+}
+.topbar-roster-menu__image,
+.topbar-roster-menu__placeholder {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+.topbar-roster-menu__image {
+  object-fit: cover;
+}
+.topbar-roster-menu__placeholder {
+  background: var(--bg-tertiary);
+}
+.topbar-roster-menu__loading {
+  padding: 6px 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.topbar-company-menu__group {
+  padding: 6px 10px 2px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.topbar-company-menu__item {
+  padding: 5px 10px;
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.topbar-company-menu__item:hover {
+  background: var(--bg-hover);
+}
+.topbar-company-menu__item.is-selected {
+  background: var(--bg-tertiary);
+  color: var(--accent);
+}
+.topbar-company-menu__name {
+  font-weight: 600;
+}
+.topbar-company-menu__meta {
+  color: var(--text-muted);
+  font-size: 10px;
+}
