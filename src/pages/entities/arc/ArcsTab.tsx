@@ -22,6 +22,7 @@ import filterIcon from '../../../assets/UI icons/filter.png'
 import settingsIcon from '../../../assets/UI icons/settings.png'
 import { useArcsData, newArcItem, ARC_LIST_FIELDS, ARC_STATUS_LABELS, ARC_STATUS_COLORS, type ArcListField } from './arcData'
 import { ArcItemModal } from './ArcItemModal'
+import { FilterBar, PageScaffold } from '../../../ui'
 
 function EditableCell({
   value,
@@ -90,7 +91,7 @@ function EditableCell({
       title="Click to edit"
     >
       {value || placeholder || 'Click to add…'}
-    </div>
+    </PageScaffold>
   )
 }
 
@@ -342,8 +343,8 @@ export function ArcsTab() {
   if (rosterLoading || arcsLoading) return <div className="loading" style={{ padding: 24 }}>Loading...</div>
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 20 }}>
-      <div className="filter-bar">
+    <PageScaffold contentStyle={{ padding: 20, overflow: 'auto', boxSizing: 'border-box' }}>
+      <FilterBar>
         <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{filteredWorkers.length} workers</span>
         <input type="text" className="search-input" placeholder="Search workers…" value={search} onChange={e => setSearch(e.target.value)} style={{ maxWidth: 220 }} />
         <label className="flex items-center gap-2 cursor-pointer" style={{ fontSize: 12, userSelect: 'none' }} onClick={() => setNoArcsOnly(p => !p)}>
@@ -354,7 +355,7 @@ export function ArcsTab() {
           <img src={filterIcon} alt="Filter" className="w-14 h-14" />
           Group By{hasActiveGroups ? ' (active)' : ''}
         </button>
-      </div>
+      </FilterBar>
       <div className="data-table-wrapper">
         <table className="data-table">
           <thead>
