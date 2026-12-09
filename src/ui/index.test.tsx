@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Badge, Button, Checkbox, DataTable, Dialog, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle, PageScaffold, FilterBar } from './index'
+import { Badge, Button, Checkbox, DataTable, Dialog, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle, PageScaffold, FilterBar, EntityHeader } from './index'
 
 describe('shared UI primitives', () => {
   it('prevents interaction while a button is loading', () => {
@@ -111,6 +111,18 @@ describe('shared page composition', () => {
   })
 })
 
+
+describe('entity detail composition', () => {
+  it('provides the established identity panel measurements and permits scoped overrides', () => {
+    const { rerender } = render(<EntityHeader><h1>Monday Night Wrestling</h1></EntityHeader>)
+    const header = screen.getByRole('banner')
+    expect(header).toHaveClass('ui-entity-header')
+    expect(header).toHaveStyle({ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px', borderRadius: '12px', padding: '16px 20px' })
+    rerender(<EntityHeader style={{ marginBottom: 12 }} className="show-profile-header"><h1>Event</h1></EntityHeader>)
+    expect(screen.getByRole('banner')).toHaveClass('show-profile-header')
+    expect(screen.getByRole('banner')).toHaveStyle({ marginBottom: '12px' })
+  })
+})
 
 describe('page-level composition', () => {
   it('composes page headers, toolbars and a flexible content region without imposing feature styling', () => {
