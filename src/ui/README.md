@@ -48,7 +48,7 @@ The library stylesheet is loaded once from src/styles/global.css. It uses the ex
 
 ### Entity detail composition
 - `EntityHeader` provides the established identity/hero panel used across worker-adjacent show, episode and storyline detail views. Its default measurements match the existing 16px gap, 20px bottom spacing, secondary background, 12px radius and `16px 20px` padding. Callers own the contents and can apply scoped style/class overrides where a profile differs.
-- ShowProfile, StorylineProfile, ShowEpisodeProfile and PastShowProfile now use EntityHeader. Only the repeated outer panel is shared; entity-specific logos, metadata, ratings, actions and information density remain in their original pages.
+- ShowProfile, StorylineProfile, ShowEpisodeProfile, PastShowProfile and BeltProfile now use EntityHeader. BeltProfile supplies a scoped 12px bottom margin to preserve its original spacing. Only the repeated outer panel is shared; entity-specific logos, metadata, ratings, actions and information density remain in their original pages.
 
 ### Page-level adoption
 - DiaryTab now uses PageScaffold for its content/scroll region and FilterBar for its existing entry-count/action row. The legacy padding, filter-bar styling, table markup and row interactions are retained.
