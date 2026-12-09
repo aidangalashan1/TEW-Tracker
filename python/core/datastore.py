@@ -158,15 +158,35 @@ class DataStore:
         with self._group_locks[group]:
             if group in self._loaded:
                 return
+
+            # Load into a private staging store. Loaders populate several
+            # related attributes (for example contracts plus its lookup
+            # indices); writing them directly onto the live store lets other
+            # threads observe partially-built groups before the lock is
+            # released, because already-created attributes bypass __getattr__.
+            staging = DataStore(self.mdb_path, version=self.version)
             conn = self._temp_conn()
             try:
                 cur = conn.cursor()
                 try:
-                    getattr(self, self._GROUPS[group][1])(cur)
+                    loader = self._GROUPS[group][1]
+                    getattr(staging, loader)(cur)
                 finally:
                     cur.close()
             finally:
                 conn.close()
+
+            attrs = self._GROUPS[group][0]
+            missing = [name for name in attrs if name not in staging.__dict__]
+            if missing:
+                raise RuntimeError(
+                    f"DataStore loader {self._GROUPS[group][1]} did not populate: "
+                    + ", ".join(missing)
+                )
+
+            # A single dict update publishes the fully-populated group only
+            # after every query and derived index has completed successfully.
+            self.__dict__.update({name: staging.__dict__[name] for name in attrs})
             self._loaded.add(group)
 
     def _fetch_all(self, cursor, sql: str, params: tuple = None) -> list[dict]:
