@@ -80,6 +80,14 @@ export function Sidebar() {
             )}
           </div>
         ))}
+        {import.meta.env.DEV && (
+          <div className={`nav-item ${currentPage === 'ui-showcase' ? 'active' : ''}`}
+            role="button" tabIndex={0} onClick={() => setCurrentPage('ui-showcase')}
+            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setCurrentPage('ui-showcase') } }}>
+            <span className="nav-item-icon">◇</span>
+            <span style={{ flex: 1 }}>UI Component Library</span>
+          </div>
+        )}
         <div className="nav-item nav-item-add" onClick={() => setShowAddPage(true)}>
           <span className="nav-item-icon">+</span>
           Add Page
