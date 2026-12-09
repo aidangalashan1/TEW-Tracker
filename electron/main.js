@@ -382,9 +382,14 @@ ipcMain.on('open-popout', (_e, { page, title, rosterTab, creativeTab, storylines
 ipcMain.on('popout-window-control', (e, action) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   if (!win) return
-  if (action === 'minimize') win.minimize()
-  else if (action === 'maximize') win.isMaximized() ? win.unmaximize() : win.maximize()
-  else if (action === 'close') win.close()
+  if (action === 'minimize') {
+    win.minimize()
+  } else if (action === 'maximize') {
+    if (win.isMaximized()) win.unmaximize()
+    else win.maximize()
+  } else if (action === 'close') {
+    win.close()
+  }
 })
 
 async function createWindow() {
