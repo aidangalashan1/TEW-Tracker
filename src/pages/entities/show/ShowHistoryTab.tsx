@@ -4,6 +4,7 @@ import { api, type PastShow } from '../../../api'
 import useSWR from '../../../hooks/useApi'
 import { fmtDateOrdinal as fmtDate } from '../../../lib/dates'
 import { ratingColor } from '../../../lib/colors'
+import { PageScaffold } from '../../../ui'
 
 export function ShowHistoryTab() {
   const { focusedFed, playerFed, navigateToEntity, img } = useApp()
@@ -34,7 +35,7 @@ export function ShowHistoryTab() {
   if (isLoading) return <div className="loading" style={{ padding: 24 }}>Loading show history...</div>
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 20 }}>
+    <PageScaffold contentStyle={{ padding: 20, overflow: 'auto', boxSizing: 'border-box' }}>
       {grouped.map(group => (
         <div key={group.month} style={{ marginBottom: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, background: 'var(--bg-secondary)', padding: '6px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.06)' }}>{group.month}</div>
@@ -64,6 +65,6 @@ export function ShowHistoryTab() {
           </div>
         </div>
       ))}
-    </div>
+    </PageScaffold>
   )
 }
