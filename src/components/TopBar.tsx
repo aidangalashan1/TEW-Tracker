@@ -84,6 +84,28 @@ function groupFeds(feds: Federation[], playerFed: Federation | null): [string, F
   return sorted
 }
 
+
+/** Shared back/forward controls used by each entity and workspace header. */
+function HistoryControls({ goBack, goForward, canGoBack, canGoForward }: {
+  goBack: () => void
+  goForward: () => void
+  canGoBack: boolean
+  canGoForward: boolean
+}) {
+  const buttonStyle = { padding: '2px 4px', border: 'none', background: 'transparent' } as const
+  const iconStyle = { width: 16, height: 16, filter: 'brightness(0) invert(0.6)' } as const
+  return (
+    <>
+      <button className="btn" onClick={goBack} disabled={!canGoBack} style={buttonStyle} title="Back">
+        <img src={leftIcon} alt="" style={iconStyle} />
+      </button>
+      <button className="btn" onClick={goForward} disabled={!canGoForward} style={buttonStyle} title="Forward">
+        <img src={rightIcon} alt="" style={iconStyle} />
+      </button>
+    </>
+  )
+}
+
 export function TopBar() {
   const { currentPage, pages, playerFed, focusedFed, allFeds, setFocusedFed, navigateToEntity, img, goBack, goForward, canGoBack, canGoForward, rosterTab, creativeTab, storylinesSubTab } = useApp()
   const [logoErr, setLogoErr] = useState(false)
@@ -181,12 +203,7 @@ export function TopBar() {
     <div className="topbar" style={{ paddingLeft: 10 }}>
       {isWorkerEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginLeft: 4 }}>
             <button className="btn" onClick={() => { const id = perceptionOrder[currentPerceptionIdx - 1]; if (id) navigateToEntity('worker', id) }} disabled={currentPerceptionIdx <= 0} style={{ padding: 0, lineHeight: 0 }} title="Previous worker">
               <img src={moveUpIcon} alt="" style={{ width: 10, height: 10, filter: 'brightness(0) invert(0.6)', display: 'block' }} />
@@ -224,43 +241,23 @@ export function TopBar() {
         </div>
       ) : isBeltEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
           <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{beltName || 'Belt'}</div>
         </div>
       ) : isPastShowEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
           <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{pastShowName || 'Past Show'}</div>
         </div>
       ) : isTvEpisodeEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
           <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{tvEpisodeName || 'TV Episode'}</div>
         </div>
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }} ref={fedRef}>
-            <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-              <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-            </button>
-            <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-              <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-            </button>
+            <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <button className="btn" onClick={() => cycleFed(-1)} style={{ padding: 0, lineHeight: 0 }} title="Previous company">
                 <img src={moveUpIcon} alt="" style={{ width: 10, height: 10, filter: 'brightness(0) invert(0.6)', display: 'block' }} />
