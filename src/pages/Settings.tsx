@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { api } from '../api'
 import { ProfileManager } from '../components/ProfileManager'
+import { Card, PageHeader } from '../ui'
 import { getZoomOverride, setZoomOverride, getAutoScale, ZOOM_PRESETS } from '../lib/uiScale'
 import { getAutoUpdateEnabled, setAutoUpdateEnabled } from '../lib/autoUpdate'
 
@@ -65,12 +66,13 @@ export function SettingsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div className="page-title">Settings</div>
-        <div className="page-subtitle">Appearance and preferences</div>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Appearance and preferences"
+        className="settings-page-header"
+      />
 
-      <div className="card" style={{ maxWidth: 600 }}>
+      <Card padding="md" className="card settings-page-card" style={{ maxWidth: 600 }}>
         <div className="settings-group">
           <div className="settings-group-title">Display</div>
 
@@ -263,7 +265,7 @@ export function SettingsPage() {
           <div className="settings-section-title">Save Profiles</div>
           <ProfileManager onSwitch={() => window.location.reload()} />
         </div>
-      </div>
+      </Card>
     </div>
   )
 }
