@@ -178,6 +178,9 @@ ipcMain.on('download-update', () => {
 // than autoUpdater.quitAndInstall()'s default abrupt app.quit().
 ipcMain.on('install-update', async () => {
   await shutdownPython()
+  // Let electron-updater own the final quit sequence; the backend is already
+  // stopped, so before-quit must not intercept quitAndInstall().
+  isQuitting = true
   autoUpdater.quitAndInstall()
 })
 
@@ -244,6 +247,9 @@ function shutdownPython() {
       settled = true
       clearTimeout(forceTimer)
       if (pythonProcess === child) pythonProcess = null
+      // This promise only deduplicates concurrent shutdown requests. Clear it
+      // after this child exits so a later backend restart can also be stopped.
+      shutdownPromise = null
       resolve()
     }
 
