@@ -130,7 +130,7 @@ describe('entity detail panels', () => {
     const panel = screen.getByText('Past Episodes').parentElement
     expect(panel).toHaveClass('ui-entity-panel')
     rerender(<EntityPanel as="section" style={{ marginBottom: 12 }} className="show-panel"><h2>Segments</h2></EntityPanel>)
-    const section = screen.getByRole('region')
+    const section = screen.getByText('Segments').closest('section')
     expect(section).toHaveClass('ui-entity-panel', 'show-panel')
     expect(section).toHaveStyle({ marginBottom: '12px' })
   })
