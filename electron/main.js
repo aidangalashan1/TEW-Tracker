@@ -9,6 +9,9 @@ const fs = require('fs')
 let pythonProcess = null
 let shutdownPromise = null
 let isQuitting = false
+let backendExpectedStop = false
+let backendRestartTimer = null
+let backendRestartAttempts = 0
 let mainWindow = null
 // Popped-out page windows (see openPopoutWindow) — tracked only so they can
 // be enumerated/closed together if ever needed; window-all-closed already
@@ -217,11 +220,19 @@ function getPythonCwd() {
   return path.join(__dirname, '..', 'dist-python', 'main')
 }
 
-function waitForHealth(retries = 30, delay = 500) {
+function waitForHealth(retries = 30, delay = 500, expectedChild = null) {
   return new Promise((resolve, reject) => {
     function check(attempt) {
+      if (expectedChild && pythonProcess !== expectedChild) {
+        return reject(new Error('Python backend exited before becoming ready'))
+      }
       const req = http.get(`${API_BASE}/api/health`, (res) => {
-        if (res.statusCode === 200) return resolve()
+        if (res.statusCode === 200) {
+          if (expectedChild && pythonProcess !== expectedChild) {
+            return reject(new Error('Python backend exited before becoming ready'))
+          }
+          return resolve()
+        }
         if (attempt >= retries) return reject(new Error('Python backend did not start'))
         setTimeout(() => check(attempt + 1), delay)
       })
@@ -235,7 +246,42 @@ function waitForHealth(retries = 30, delay = 500) {
   })
 }
 
+function scheduleBackendRestart() {
+  if (isQuitting || backendExpectedStop || backendRestartTimer) return
+
+  backendRestartAttempts += 1
+  const delay = Math.min(1000 * (2 ** Math.min(backendRestartAttempts - 1, 5)), 30000)
+  appendLog(`PYTHON backend exited unexpectedly; restart attempt ${backendRestartAttempts} scheduled in ${delay}ms`)
+
+  backendRestartTimer = setTimeout(async () => {
+    backendRestartTimer = null
+    if (isQuitting || backendExpectedStop || pythonProcess) return
+
+    const child = startPythonBackend()
+    try {
+      await waitForHealth(30, 500, child)
+      backendRestartAttempts = 0
+      appendLog('PYTHON backend recovered successfully')
+    } catch (err) {
+      appendLog(`PYTHON backend restart failed: ${err?.message || err}`)
+      // If the process is alive but never became healthy, stop this owned
+      // child. Its close event schedules the next bounded-backoff attempt.
+      if (pythonProcess === child) {
+        try { child.kill() } catch (killErr) {
+          appendLog(`PYTHON failed to stop unhealthy child: ${killErr?.message || killErr}`)
+          scheduleBackendRestart()
+        }
+      }
+    }
+  }, delay)
+}
+
 function shutdownPython() {
+  backendExpectedStop = true
+  if (backendRestartTimer) {
+    clearTimeout(backendRestartTimer)
+    backendRestartTimer = null
+  }
   if (shutdownPromise) return shutdownPromise
   const child = pythonProcess
   if (!child) return Promise.resolve()
@@ -278,6 +324,7 @@ function shutdownPython() {
 }
 
 function startPythonBackend() {
+  backendExpectedStop = false
   const exePath = getPythonExePath()
   const cwd = getPythonCwd()
 
@@ -289,12 +336,18 @@ function startPythonBackend() {
     pythonProcess = spawn('py', [script], { cwd: path.join(__dirname, '..'), stdio: ['pipe', 'pipe', 'pipe'], env: spawnEnv })
   }
 
-  pythonProcess.stdout.on('data', (d) => { const s = String(d); console.log(`[Python] ${s}`); appendLog(`PY ${s.trimEnd()}`) })
-  pythonProcess.stderr.on('data', (d) => { const s = String(d); console.error(`[Python] ${s}`); appendLog(`PYERR ${s.trimEnd()}`) })
-  pythonProcess.on('close', (c) => {
-    console.log(`[Python] exited with code ${c}`)
-    pythonProcess = null
+  const child = pythonProcess
+  child.stdout.on('data', (d) => { const s = String(d); console.log(`[Python] ${s}`); appendLog(`PY ${s.trimEnd()}`) })
+  child.stderr.on('data', (d) => { const s = String(d); console.error(`[Python] ${s}`); appendLog(`PYERR ${s.trimEnd()}`) })
+  child.on('error', (err) => {
+    appendLog(`PYTHON process error: ${err?.message || err}`)
   })
+  child.on('close', (c) => {
+    console.log(`[Python] exited with code ${c}`)
+    if (pythonProcess === child) pythonProcess = null
+    if (!backendExpectedStop && !isQuitting) scheduleBackendRestart()
+  })
+  return child
 }
 
 // Handle renderer request to quit the app
@@ -429,15 +482,22 @@ async function createWindow() {
   } else {
     if (!process.env.TEW_PROD) {
       API_PORT = await findFreePort(API_PORT)
-      startPythonBackend()
-    }
-    API_BASE = `http://127.0.0.1:${API_PORT}`
-    console.log(`[Electron] Using backend port ${API_PORT}`)
-    try {
-      await waitForHealth()
-      console.log('[Electron] Python backend is ready')
-    } catch (e) {
-      console.error('[Electron] Failed to start Python backend:', e.message)
+      const child = startPythonBackend()
+      API_BASE = `http://127.0.0.1:${API_PORT}`
+      console.log(`[Electron] Using backend port ${API_PORT}`)
+      try {
+        await waitForHealth(30, 500, child)
+        backendRestartAttempts = 0
+        console.log('[Electron] Python backend is ready')
+      } catch (e) {
+        appendLog(`PYTHON initial startup failed: ${e?.message || e}`)
+        if (pythonProcess === child) {
+          try { child.kill() } catch (killErr) {
+            appendLog(`PYTHON failed to stop unhealthy startup child: ${killErr?.message || killErr}`)
+            scheduleBackendRestart()
+          }
+        }
+      }
     }
     // Serve the built SPA over app:// from dist/ (bundled into the asar). fs
     // reads work transparently inside the asar; an explicit MIME map keeps ES
