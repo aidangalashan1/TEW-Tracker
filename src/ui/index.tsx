@@ -114,3 +114,122 @@ export function SearchInput({ onClear, value, className = '', placeholder = 'Sea
 export function Divider({ className = '' }: { className?: string }) {
   return <hr className={'ui-divider' + (className ? ' ' + className : '')} />
 }
+
+
+export interface SelectOption {
+  value: string
+  label: string
+  disabled?: boolean
+}
+
+export function Select({ options, placeholder, className = '', ...props }: Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'children'> & {
+  options: SelectOption[]
+  placeholder?: string
+}) {
+  return <select className={'ui-select' + (className ? ' ' + className : '')} {...props}>
+    {placeholder && <option value="">{placeholder}</option>}
+    {options.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
+  </select>
+}
+
+export function Textarea({ className = '', ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={'ui-textarea' + (className ? ' ' + className : '')} {...props} />
+}
+
+export function FormField({ label, htmlFor, hint, error, required, children, className = '' }: {
+  label: ReactNode
+  htmlFor?: string
+  hint?: ReactNode
+  error?: ReactNode
+  required?: boolean
+  children: ReactNode
+  className?: string
+}) {
+  return <div className={'ui-form-field' + (error ? ' ui-form-field--error' : '') + (className ? ' ' + className : '')}>
+    <label className="ui-form-field__label" htmlFor={htmlFor}>{label}{required && <span aria-hidden="true"> *</span>}</label>
+    {children}
+    {error ? <div className="ui-form-field__error" role="alert">{error}</div> : hint && <div className="ui-form-field__hint">{hint}</div>}
+  </div>
+}
+
+export function Checkbox({ label, description, className = '', ...props }: React.InputHTMLAttributes<HTMLInputElement> & {
+  label: ReactNode
+  description?: ReactNode
+}) {
+  return <label className={'ui-checkbox' + (className ? ' ' + className : '')}>
+    <input type="checkbox" {...props} />
+    <span className="ui-checkbox__copy">
+      <span className="ui-checkbox__label">{label}</span>
+      {description && <span className="ui-checkbox__description">{description}</span>}
+    </span>
+  </label>
+}
+
+export function Toggle({ checked, onChange, label, description, disabled, className = '', name }: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  label: ReactNode
+  description?: ReactNode
+  disabled?: boolean
+  className?: string
+  name?: string
+}) {
+  return <div className={'ui-toggle' + (className ? ' ' + className : '')}>
+    <span className="ui-toggle__copy">
+      <span className="ui-toggle__label">{label}</span>
+      {description && <span className="ui-toggle__description">{description}</span>}
+    </span>
+    <button type="button" role="switch" aria-checked={checked} aria-label={typeof label === 'string' ? label : undefined}
+      name={name} disabled={disabled} className="ui-toggle__switch" onClick={() => onChange(!checked)}>
+      <span className="ui-toggle__thumb" />
+    </button>
+  </div>
+}
+
+export interface TabItem {
+  id: string
+  label: ReactNode
+  content: ReactNode
+  disabled?: boolean
+}
+
+export function Tabs({ tabs, value, onChange, ariaLabel = 'Tabs', className = '' }: {
+  tabs: TabItem[]
+  value: string
+  onChange: (value: string) => void
+  ariaLabel?: string
+  className?: string
+}) {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    const enabled = tabs.filter(tab => !tab.disabled)
+    if (!enabled.length) return
+    event.preventDefault()
+    const currentIndex = enabled.findIndex(tab => tab.id === value)
+    const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? enabled.length - 1
+      : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length
+    onChange(enabled[nextIndex].id)
+    const target = event.currentTarget.querySelector<HTMLButtonElement>('[data-tab-id="' + enabled[nextIndex].id + '"]')
+    target?.focus()
+  }
+  const activeTab = tabs.find(tab => tab.id === value)
+  return <div className={'ui-tabs' + (className ? ' ' + className : '')}>
+    <div className="ui-tabs__list" role="tablist" aria-label={ariaLabel} onKeyDown={handleKeyDown}>
+      {tabs.map(tab => <button key={tab.id} type="button" role="tab" data-tab-id={tab.id}
+        id={'ui-tab-' + tab.id} aria-controls={'ui-panel-' + tab.id} aria-selected={value === tab.id}
+        tabIndex={value === tab.id ? 0 : -1} disabled={tab.disabled}
+        className={'ui-tabs__tab' + (value === tab.id ? ' is-active' : '')}
+        onClick={() => onChange(tab.id)}>{tab.label}</button>)}
+    </div>
+    {activeTab && <div role="tabpanel" id={'ui-panel-' + activeTab.id} aria-labelledby={'ui-tab-' + activeTab.id}
+      className="ui-tabs__panel">{activeTab.content}</div>}
+  </div>
+}
+
+export function Toolbar({ children, className = '', as: Element = 'div' }: {
+  children: ReactNode
+  className?: string
+  as?: 'div' | 'section' | 'nav'
+}) {
+  return <Element className={'ui-toolbar' + (className ? ' ' + className : '')}>{children}</Element>
+}
