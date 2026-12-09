@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent } from 'react'
 
 export type UIStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
@@ -174,12 +175,13 @@ export function Toggle({ checked, onChange, label, description, disabled, classN
   className?: string
   name?: string
 }) {
+  const labelId = useId()
   return <div className={'ui-toggle' + (className ? ' ' + className : '')}>
     <span className="ui-toggle__copy">
-      <span className="ui-toggle__label">{label}</span>
+      <span className="ui-toggle__label" id={labelId}>{label}</span>
       {description && <span className="ui-toggle__description">{description}</span>}
     </span>
-    <button type="button" role="switch" aria-checked={checked} aria-label={typeof label === 'string' ? label : 'Toggle setting'}
+    <button type="button" role="switch" aria-checked={checked} aria-labelledby={labelId}
       name={name} disabled={disabled} className="ui-toggle__switch" onClick={() => onChange(!checked)}>
       <span className="ui-toggle__thumb" />
     </button>
@@ -200,6 +202,7 @@ export function Tabs({ tabs, value, onChange, ariaLabel = 'Tabs', className = ''
   ariaLabel?: string
   className?: string
 }) {
+  const idPrefix = useId()
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     const enabled = tabs.filter(tab => !tab.disabled)
@@ -217,12 +220,12 @@ export function Tabs({ tabs, value, onChange, ariaLabel = 'Tabs', className = ''
   return <div className={'ui-tabs' + (className ? ' ' + className : '')}>
     <div className="ui-tabs__list" role="tablist" aria-label={ariaLabel} onKeyDown={handleKeyDown}>
       {tabs.map(tab => <button key={tab.id} type="button" role="tab" data-tab-id={tab.id}
-        id={'ui-tab-' + tab.id} aria-controls={'ui-panel-' + tab.id} aria-selected={value === tab.id}
+        id={idPrefix + '-tab-' + tab.id} aria-controls={idPrefix + '-panel-' + tab.id} aria-selected={value === tab.id}
         tabIndex={value === tab.id ? 0 : -1} disabled={tab.disabled}
         className={'ui-tabs__tab' + (value === tab.id ? ' is-active' : '')}
         onClick={() => onChange(tab.id)}>{tab.label}</button>)}
     </div>
-    {activeTab && <div role="tabpanel" id={'ui-panel-' + activeTab.id} aria-labelledby={'ui-tab-' + activeTab.id}
+    {activeTab && <div role="tabpanel" id={idPrefix + '-panel-' + activeTab.id} aria-labelledby={idPrefix + '-tab-' + activeTab.id}
       className="ui-tabs__panel">{activeTab.content}</div>}
   </div>
 }
