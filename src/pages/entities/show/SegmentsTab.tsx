@@ -5,6 +5,7 @@ import useSWR from '../../../hooks/useApi'
 import { fmtDateOrdinal as fmtDate, groupByLabel, monthLabel } from '../../../lib/dates'
 import { ratingColor } from '../../../lib/colors'
 import { formatRatingPct } from '../../../lib/grade'
+import { PageScaffold } from '../../../ui'
 
 /** One-line segment pill matching the entity pages' segment-row visual
  *  language (dark rounded row, bold text, rating badge) — just without the
@@ -16,7 +17,7 @@ function SegmentLine({ text, rating }: { text: string; rating?: number }) {
     <div style={{ display: 'flex', alignItems: 'center', fontSize: 12, fontWeight: 700, color: '#fff', background: 'var(--bg-tertiary)', padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border-color)', marginBottom: 3 }}>
       <span style={{ flex: 1 }}>{text}</span>
       {rating != null && rating > 0 && <span style={{ background: ratingColor(rating), color: '#fff', borderRadius: 3, padding: '0 5px', fontWeight: 700, fontSize: 10, lineHeight: '16px', flexShrink: 0, marginLeft: 6 }}>{formatRatingPct(rating, ratingFormat)}</span>}
-    </div>
+    </PageScaffold>
   )
 }
 
@@ -118,7 +119,7 @@ export function SegmentsTab() {
   const cardStyle: CSSProperties = { background: 'var(--bg-secondary)', borderRadius: 8, padding: '10px 12px', minWidth: 0 }
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 20 }}>
+    <PageScaffold contentStyle={{ padding: 20, overflow: 'auto', boxSizing: 'border-box' }}>
       {groups.length === 0 && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No shows found</div>}
       {groups.map(group => (
         <div key={group.label} style={{ marginBottom: 14 }}>
