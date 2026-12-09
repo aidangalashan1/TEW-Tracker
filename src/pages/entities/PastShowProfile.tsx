@@ -147,5 +147,6 @@ export function PastShowProfile({ pastCardUid }: { pastCardUid: number }) {
           </div>
         </EntityPanel>
       )}
+    </div>
   )
 }
