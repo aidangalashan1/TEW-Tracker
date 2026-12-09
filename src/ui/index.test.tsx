@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Badge, Button, Checkbox, DataTable, EmptyState, FormField, LoadingState, SearchInput, Select, StatCard, Tabs, Toggle } from './index'
+import { Badge, Button, Checkbox, DataTable, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle } from './index'
 
 describe('shared UI primitives', () => {
   it('prevents interaction while a button is loading', () => {
@@ -97,5 +97,16 @@ describe('shared data table', () => {
   it('renders a clear empty state when there are no rows', () => {
     render(<DataTable rows={[]} columns={columns} getRowKey={row => row.name} emptyLabel="No workers match" />)
     expect(screen.getByText('No workers match')).toBeInTheDocument()
+  })
+})
+
+
+describe('shared page composition', () => {
+  it('provides consistent page, grid and stack wrappers', () => {
+    render(<Page spacing="compact"><Grid columns={2}><Stack direction="vertical">First</Stack><Stack>Second</Stack></Grid></Page>)
+    expect(screen.getByText('First').closest('.ui-stack')).toBeInTheDocument()
+    expect(screen.getByText('Second').closest('.ui-stack')).toBeInTheDocument()
+    expect(screen.getByText('First').closest('.ui-page')).toHaveClass('ui-page--compact')
+    expect(screen.getByText('First').closest('.ui-grid')).toHaveStyle({ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' })
   })
 })
