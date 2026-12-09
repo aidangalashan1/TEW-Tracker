@@ -22,6 +22,13 @@ jobs:
       - name: Regenerate npm lockfile
         run: npm install --package-lock-only --no-audit --no-fund
       - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install model-generation dependencies
+        run: pip install -r python/requirements.txt
+      - name: Generate TypeScript API types
+        run: python scripts/generate_types.py > src/api-types.ts
       - name: ESLint
         run: npm run lint
       - name: TypeScript
