@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { Badge, Button, Card, Divider, EmptyState, LoadingState, PageHeader, SearchInput, Section, StatCard } from './index'
+import { Badge, Button, Card, Checkbox, Divider, EmptyState, FormField, LoadingState, PageHeader, SearchInput, Section, Select, StatCard, Tabs, Textarea, Toggle, Toolbar } from './index'
 
 /** Visual catalogue for checking shared UI variants during development. */
 export function UIShowcase() {
   const [query, setQuery] = useState('')
+  const [enabled, setEnabled] = useState(true)
+  const [activeTab, setActiveTab] = useState('overview')
   return <div className="ui-showcase">
     <PageHeader eyebrow="Developer reference" title="UI component library"
       description="Shared building blocks for consistent TEW Tracker pages."
@@ -29,6 +31,30 @@ export function UIShowcase() {
         <StatCard label="Champions" value="8" detail="Current title holders" tone="success" />
         <Card><strong>Standard card</strong><p className="ui-showcase__muted">A reusable content surface.</p></Card>
       </div>
+    </Section>
+    <Divider />
+    <Section title="Forms and filters">
+      <Toolbar>
+        <div className="ui-toolbar__group">
+          <SearchInput aria-label="Filter workers" value={query} onChange={event => setQuery(event.target.value)} onClear={() => setQuery('')} />
+          <Select aria-label="Division" value="all" onChange={() => undefined} options={[{ value: 'all', label: 'All divisions' }, { value: 'main', label: 'Main event' }, { value: 'tag', label: 'Tag team' }]} />
+        </div>
+        <Checkbox label="Include inactive" defaultChecked />
+      </Toolbar>
+      <div className="ui-showcase__grid">
+        <FormField label="Notes" htmlFor="ui-showcase-notes" hint="A short helper message.">
+          <Textarea id="ui-showcase-notes" rows={3} placeholder="Add a note…" />
+        </FormField>
+        <Toggle label="Enable example setting" description="Controlled on/off state." checked={enabled} onChange={setEnabled} />
+      </div>
+    </Section>
+    <Divider />
+    <Section title="Tabs">
+      <Tabs value={activeTab} onChange={setActiveTab} ariaLabel="Example tabs" tabs={[
+        { id: 'overview', label: 'Overview', content: 'Overview panel content.' },
+        { id: 'history', label: 'History', content: 'Historical panel content.' },
+        { id: 'disabled', label: 'Unavailable', content: 'Unavailable.', disabled: true },
+      ]} />
     </Section>
     <Divider />
     <Section title="Search and states">
