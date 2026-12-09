@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { EntityHeader } from '../../ui'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../context/AppContext'
 import { api } from '../../api'
@@ -47,7 +48,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
 
   return (
     <div style={{ padding: 20, overflow: 'auto', height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader>
         {logoUrl && <img src={logoUrl} alt="" style={{ width: 150, height: 150, objectFit: 'contain', borderRadius: 8, flexShrink: 0 }}
           onError={(e) => { (e.target as HTMLElement).style.display = 'none' }} />}
         <div style={{ flex: 1, alignSelf: 'flex-start' }}>
@@ -56,7 +57,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
             <div>{tvShow.lengthMin}min{tvShow.bShow ? ' · B-Show' : ''}</div>
           </div>
         </div>
-      </div>
+      </EntityHeader>
 
       <div className="flex justify-end mb-2">
         <label className="flex items-center gap-2 cursor-pointer" style={{ fontSize: 12, userSelect: 'none' }}
