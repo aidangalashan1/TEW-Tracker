@@ -17,7 +17,7 @@ function SegmentLine({ text, rating }: { text: string; rating?: number }) {
     <div style={{ display: 'flex', alignItems: 'center', fontSize: 12, fontWeight: 700, color: '#fff', background: 'var(--bg-tertiary)', padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border-color)', marginBottom: 3 }}>
       <span style={{ flex: 1 }}>{text}</span>
       {rating != null && rating > 0 && <span style={{ background: ratingColor(rating), color: '#fff', borderRadius: 3, padding: '0 5px', fontWeight: 700, fontSize: 10, lineHeight: '16px', flexShrink: 0, marginLeft: 6 }}>{formatRatingPct(rating, ratingFormat)}</span>}
-    </PageScaffold>
+    </div>
   )
 }
 
@@ -156,6 +156,6 @@ export function SegmentsTab() {
           </div>
         </div>
       ))}
-    </div>
+    </PageScaffold>
   )
 }
