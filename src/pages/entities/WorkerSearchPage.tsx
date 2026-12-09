@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext'
 import useSWR from '../../hooks/useApi'
 import { WorkerListColumnTable } from '../../modules/worker-list/WorkerListTable'
 import filterIcon from '../../assets/UI icons/filter.png'
+import { PageScaffold } from '../../ui'
 
 function loadFilters(): { excludeCompany: boolean; excludeUnavailable: boolean } {
   try {
@@ -94,7 +95,7 @@ export function WorkerSearchPage() {
   if (!data?.workers) return <div className="text-muted" style={{ padding: 24 }}>No workers found</div>
 
   return (
-    <div style={{ height: '100%', overflow: 'hidden' }}>
+    <PageScaffold overflow="hidden" toolbar={
       <div className="flex items-center gap-2 px-4 py-2 flex-shrink-0" style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
         <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{filtered.length} workers</span>
         <div className="relative" ref={filterRef}>
@@ -117,9 +118,8 @@ export function WorkerSearchPage() {
           )}
         </div>
       </div>
-      <div style={{ height: 'calc(100% - 37px)' }}>
+      }>
         <WorkerListColumnTable workers={filtered} config={config} onConfigChange={handleConfigChange} key={String(hasActiveFilters)} />
-      </div>
-    </div>
+    </PageScaffold>
   )
 }
