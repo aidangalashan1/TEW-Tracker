@@ -296,7 +296,7 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyLabel = 'No record
           ? <tr><td className="ui-data-table__empty" colSpan={Math.max(columns.length, 1)}>{emptyLabel}</td></tr>
           : sortedRows.map(row => <tr key={getRowKey(row)}>
               {columns.map(column => <td key={column.key} style={{ textAlign: column.align || 'left' }}>{column.render(row)}</td>)}
-            </tr>}
+            </tr>)}
       </tbody>
     </table>
   </div>
