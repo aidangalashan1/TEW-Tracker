@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Badge, Button, Card, Checkbox, DataTable, Divider, EmptyState, FormField, LoadingState, PageHeader, SearchInput, Section, Select, StatCard, Tabs, Textarea, Toggle, Toolbar } from './index'
+import { Badge, Button, Card, Checkbox, DataTable, Divider, EmptyState, FormField, Grid, LoadingState, Page, PageHeader, SearchInput, Section, Select, StatCard, Tabs, Textarea, Toggle, Toolbar } from './index'
 
 /** Visual catalogue for checking shared UI variants during development. */
 export function UIShowcase() {
   const [query, setQuery] = useState('')
   const [enabled, setEnabled] = useState(true)
   const [activeTab, setActiveTab] = useState('overview')
-  return <div className="ui-showcase">
+  return <Page className="ui-showcase">
     <PageHeader eyebrow="Developer reference" title="UI component library"
       description="Shared building blocks for consistent TEW Tracker pages."
       actions={<Badge tone="success">Core library</Badge>} />
@@ -26,11 +26,11 @@ export function UIShowcase() {
     </Section>
     <Divider />
     <Section title="Cards and metrics">
-      <div className="ui-showcase__grid">
+      <Grid minColumnWidth="170px">
         <StatCard label="Roster size" value="128" detail="Across all active divisions" tone="accent" />
         <StatCard label="Champions" value="8" detail="Current title holders" tone="success" />
         <Card><strong>Standard card</strong><p className="ui-showcase__muted">A reusable content surface.</p></Card>
-      </div>
+      </Grid>
     </Section>
     <Divider />
     <Section title="Forms and filters">
@@ -73,5 +73,5 @@ export function UIShowcase() {
       </div>
       <EmptyState title="Nothing to display" description="Use this state when a page has no matching records." />
     </Section>
-  </div>
+  </Page>
 }
