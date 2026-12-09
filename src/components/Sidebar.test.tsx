@@ -57,7 +57,7 @@ describe('Sidebar navigation', () => {
     render(<Sidebar />)
     const addPageControl = screen.getByRole('button', { name: /Add Page/ })
     fireEvent.keyDown(addPageControl, { key: 'Enter' })
-    expect(screen.getByRole('textbox', { name: '' })).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Page name')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Create Page' })).toBeInTheDocument()
   })
 })
