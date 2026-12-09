@@ -5,27 +5,16 @@ on:
     branches: [main, master]
   pull_request:
 
-permissions:
-  contents: write
-
 jobs:
   frontend:
     name: Lint & typecheck (frontend)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22.13.0"
           cache: npm
-      # The committed lockfile is currently stale relative to the dependency
-      # graph (Vitest 4's Vite peer and its esbuild platform packages are
-      # missing). Regenerate it once here; the refreshed file is uploaded so
-      # it can be committed and this temporary step removed.
-      - name: Regenerate npm lockfile
-        run: npm install --package-lock-only --no-audit --no-fund
       - run: npm ci
       - uses: actions/setup-python@v5
         with:
@@ -42,25 +31,6 @@ jobs:
         run: node --check electron/main.js
       - name: Unit tests
         run: npm run test
-      - name: Commit refreshed npm lockfile
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          if git diff --quiet -- package-lock.json; then
-            echo "The committed npm lockfile is already current."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "Refresh npm lockfile"
-          git push origin "HEAD:${GITHUB_HEAD_REF}"
-      - name: Upload refreshed lockfile
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: refreshed-package-lock
-          path: package-lock.json
-          if-no-files-found: error
 
   python:
     name: Tests (python)
