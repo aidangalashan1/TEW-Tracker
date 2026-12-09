@@ -376,7 +376,7 @@
   font-size: 12px;
   font-weight: 600;
 }
-.page-tab-dropdown__item:hover {
+.page-tab-dropdown__item:not(.is-selected):hover {
   background: var(--bg-hover);
 }
 .page-tab-dropdown__item.is-selected {
