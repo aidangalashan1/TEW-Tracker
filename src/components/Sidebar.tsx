@@ -118,7 +118,7 @@ export function Sidebar() {
 
       {showCloseConfirm && (
         <div className="modal-overlay" onClick={() => setShowCloseConfirm(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 320, textAlign: 'center' }}>
+          <div className="modal sidebar-dialog sidebar-dialog--confirm" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <span className="modal-title">Quit TEW Tracker?</span>
             </div>
