@@ -1,5 +1,5 @@
 import { useApp } from '../../context/AppContext'
-import { EntityHeader } from '../../ui'
+import { EntityHeader, EntityPanel } from '../../ui'
 import useSWR from '../../hooks/useApi'
 import { api } from '../../api'
 import { formatRatingPct } from '../../lib/grade'
@@ -37,7 +37,7 @@ export function ShowProfile({ showUid, showType }: { showUid: number; showType: 
       </EntityHeader>
 
       {show.pastEpisodes && show.pastEpisodes.length > 0 && (
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
             Past Episodes ({show.pastEpisodes.length})
           </div>
@@ -52,7 +52,7 @@ export function ShowProfile({ showUid, showType }: { showUid: number; showType: 
               </div>
             ))}
           </div>
-        </div>
+        </EntityPanel>
       )}
       {(!show.pastEpisodes || show.pastEpisodes.length === 0) && (
         <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No past episodes found</div>
