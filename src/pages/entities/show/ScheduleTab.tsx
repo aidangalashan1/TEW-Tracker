@@ -6,6 +6,7 @@ import useSWR from '../../../hooks/useApi'
 import plusIcon from '../../../assets/UI icons/plus.png'
 import { CardEditor } from '../../../components/CardEditor'
 import { fmtDateOrdinal as fmtDate } from '../../../lib/dates'
+import { PageScaffold } from '../../../ui'
 
 export function ScheduleTab() {
   const { focusedFed, playerFed, navigateToEntity, img } = useApp()
@@ -35,7 +36,7 @@ export function ScheduleTab() {
   if (!data) return <div className="loading" style={{ padding: 24 }}>Loading schedule...</div>
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 20 }}>
+    <PageScaffold contentStyle={{ padding: 20 }}>
       {grouped.length === 0 && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No upcoming shows scheduled</div>}
       {grouped.map(group => (
         <div key={group.month} style={{ marginBottom: 16 }}>
@@ -71,11 +72,10 @@ export function ScheduleTab() {
           </div>
         </div>
       ))}
-      {grouped.length === 0 && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No upcoming shows scheduled</div>}
       {planShow && fed && createPortal(
         <CardEditor show={planShow} fedUid={fed.uid} onClose={() => setPlanShow(null)} />,
         document.body
       )}
-    </div>
+    </PageScaffold>
   )
 }
