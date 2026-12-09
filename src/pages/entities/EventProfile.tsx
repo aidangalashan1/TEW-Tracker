@@ -158,7 +158,7 @@ export function EventProfile({ cardUid }: { cardUid: number }) {
               ) : (
                 <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No segments planned yet</div>
               )}
-            </div>
+            </EntityPanel>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5 }}>Previous Instances</div>
               {pastEpisodes.length > 0 ? (
@@ -229,6 +229,6 @@ export function EventProfile({ cardUid }: { cardUid: number }) {
         </div>,
         document.body
       )}
-    </EntityPanel>
+    </div>
   )
 }
