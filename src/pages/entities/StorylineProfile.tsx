@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { EntityHeader } from '../../ui'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../context/AppContext'
 import useSWR from '../../hooks/useApi'
@@ -99,7 +100,7 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
 
   return (
     <div style={{ padding: 20, overflow: 'auto', height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 24, fontWeight: 700, color: '#fff' }}>{sl.name}</div>
           {sl.furthered && <span style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>Furthered</span>}
@@ -109,7 +110,7 @@ export function StorylineProfile({ storylineUid }: { storylineUid: number }) {
             <span style={{ fontSize: 28, fontWeight: 700, fontFamily: 'var(--font-family)' }}>{formatRatingPct(sl.heat, ratingFormat)}</span>
           </div>
         )}
-      </div>
+      </EntityHeader>
       {sl.description && (
         <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', marginBottom: 12 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>Description</div>
