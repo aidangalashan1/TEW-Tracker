@@ -24,4 +24,4 @@ Reusable React UI primitives live in src/ui/. Import from the barrel file.
 The library stylesheet is loaded once from src/styles/global.css. It uses the existing design tokens in design-tokens.css; do not import ui.css from individual pages.
 
 ## Next additions
-Add shared form controls, tabs, modal/drawer primitives, table patterns and TEW-specific worker/company components as their existing implementations are audited and consolidated. Avoid copying bespoke page behaviour into generic primitives.
+Next, audit existing modal/dialog and table implementations before consolidating them. Add TEW-specific worker/company components only after identifying stable domain presentation patterns. The showcase component is available as UIShowcase from src/ui/Showcase; it should be exposed through a developer-only route once the app's navigation and route conventions are confirmed. Avoid copying bespoke page behaviour into generic primitives.
