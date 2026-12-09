@@ -360,4 +360,5 @@ export function ArcItemModal({ ownerWorker, fedUid, item, isNew, onSave, onAddSu
             )}
           </div>
     </Dialog>
+  )
 }
