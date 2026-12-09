@@ -118,4 +118,5 @@ export function DiarySegmentModal({ segment, format, style, onSave, onRemove, on
             }}>{preview}</pre>
           </div>
     </Dialog>
+  )
 }
