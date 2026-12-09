@@ -7,6 +7,8 @@ const net = require('net')
 const fs = require('fs')
 
 let pythonProcess = null
+let shutdownPromise = null
+let isQuitting = false
 let mainWindow = null
 // Popped-out page windows (see openPopoutWindow) — tracked only so they can
 // be enumerated/closed together if ever needed; window-all-closed already
@@ -231,17 +233,42 @@ function waitForHealth(retries = 30, delay = 500) {
 }
 
 function shutdownPython() {
-  // Try graceful shutdown via API
-  return new Promise((resolve) => {
-    const req = http.request(`${API_BASE}/api/system/shutdown`, { method: 'POST' }, () => resolve())
-    req.on('error', () => resolve())
-    req.end()
-    // Force kill after 2s if graceful fails
-    setTimeout(() => {
-      if (pythonProcess) { pythonProcess.kill(); pythonProcess = null }
+  if (shutdownPromise) return shutdownPromise
+  const child = pythonProcess
+  if (!child) return Promise.resolve()
+
+  shutdownPromise = new Promise((resolve) => {
+    let settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
+      clearTimeout(forceTimer)
+      if (pythonProcess === child) pythonProcess = null
       resolve()
-    }, 2000)
+    }
+
+    // Listen before requesting shutdown so a fast backend exit cannot be missed.
+    child.once('close', finish)
+    const forceTimer = setTimeout(() => {
+      if (settled) return
+      appendLog('PYTHON graceful shutdown timed out; terminating owned child process')
+      try { child.kill() } catch (err) { appendLog(`PYTHON child termination failed: ${err?.message || err}`) }
+      // A final guard prevents app shutdown hanging if the OS never emits close.
+      setTimeout(finish, 500)
+    }, 3000)
+
+    const req = http.request(`${API_BASE}/api/system/shutdown`, {
+      method: 'POST',
+      timeout: 1500,
+    }, (res) => { res.resume() })
+    req.on('error', () => {
+      // The child may already be exiting or the API may be unavailable.
+      // The bounded timeout above only ever terminates our own child process.
+    })
+    req.on('timeout', () => req.destroy())
+    req.end()
   })
+  return shutdownPromise
 }
 
 function startPythonBackend() {
@@ -265,10 +292,7 @@ function startPythonBackend() {
 }
 
 // Handle renderer request to quit the app
-ipcMain.on('quit-app', async () => {
-  await shutdownPython()
-  app.quit()
-})
+ipcMain.on('quit-app', () => app.quit())
 
 // Renderer asks (synchronously, at preload time) which port the backend is on.
 ipcMain.on('get-api-port', (e) => { e.returnValue = API_PORT })
@@ -468,8 +492,7 @@ if (!gotSingleInstanceLock) {
     return createWindow()
   })
 
-  app.on('window-all-closed', async () => {
-    await shutdownPython()
+  app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit()
   })
 
@@ -477,7 +500,12 @@ if (!gotSingleInstanceLock) {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 
-  app.on('before-quit', async () => {
-    await shutdownPython()
+  app.on('before-quit', (event) => {
+    if (isQuitting) return
+    event.preventDefault()
+    shutdownPython().finally(() => {
+      isQuitting = true
+      app.quit()
+    })
   })
 }
