@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge, Button, Card, Checkbox, Divider, EmptyState, FormField, LoadingState, PageHeader, SearchInput, Section, Select, StatCard, Tabs, Textarea, Toggle, Toolbar } from './index'
+import { Badge, Button, Card, Checkbox, DataTable, Divider, EmptyState, FormField, LoadingState, PageHeader, SearchInput, Section, Select, StatCard, Tabs, Textarea, Toggle, Toolbar } from './index'
 
 /** Visual catalogue for checking shared UI variants during development. */
 export function UIShowcase() {
@@ -55,6 +55,15 @@ export function UIShowcase() {
         { id: 'history', label: 'History', content: 'Historical panel content.' },
         { id: 'disabled', label: 'Unavailable', content: 'Unavailable.', disabled: true },
       ]} />
+    </Section>
+    <Divider />
+    <Section title="Data table" description="Sortable columns, consistent density and empty states.">
+      <DataTable rows={[{ name: 'Alex Morgan', role: 'Main Event', grade: 91 }, { name: 'Jamie Stone', role: 'Tag Team', grade: 78 }, { name: 'Riley Hart', role: 'Midcard', grade: 84 }]}
+        getRowKey={row => row.name} columns={[
+          { key: 'name', header: 'Worker', render: row => row.name, sortValue: row => row.name },
+          { key: 'role', header: 'Division', render: row => row.role, sortValue: row => row.role },
+          { key: 'grade', header: 'Grade', render: row => row.grade, sortValue: row => row.grade, align: 'right' },
+        ]} />
     </Section>
     <Divider />
     <Section title="Search and states">
