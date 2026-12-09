@@ -4,8 +4,8 @@ import { ImageFrame } from './ImageFrame'
 
 describe('ImageFrame', () => {
   it('renders a standard portrait frame with the shared dimensions', () => {
-    const { getByRole } = render(<ImageFrame src="/portrait.png" size={40} />)
-    expect(getByRole('img')).toHaveStyle({
+    const { container } = render(<ImageFrame src="/portrait.png" size={40} />)
+    expect(container.querySelector('img')).toHaveStyle({
       width: '40px',
       height: '40px',
       objectFit: 'cover',
@@ -24,18 +24,18 @@ describe('ImageFrame', () => {
   })
 
   it('renders the placeholder after an image load failure', () => {
-    const { getByRole, container } = render(<ImageFrame src="/broken.png" size={24} />)
-    fireEvent.error(getByRole('img'))
+    const { container } = render(<ImageFrame src="/broken.png" size={24} />)
+    fireEvent.error(container.querySelector('img')!)
     expect(container.querySelector('img')).not.toBeInTheDocument()
     expect(container.firstElementChild).toHaveStyle({ width: '24px', height: '24px' })
   })
 
   it('supports contain fit, custom classes and legacy no-fallback layouts', () => {
-    const { getByRole, rerender, container } = render(
+    const { container, rerender } = render(
       <ImageFrame src="/logo.png" size={30} fit="contain" className="custom-image" />
     )
-    expect(getByRole('img')).toHaveClass('custom-image')
-    expect(getByRole('img')).toHaveStyle({ objectFit: 'contain' })
+    expect(container.querySelector('img')).toHaveClass('custom-image')
+    expect(container.querySelector('img')).toHaveStyle({ objectFit: 'contain' })
 
     rerender(<ImageFrame src="" className="custom-image" fallback="none" unstyled />)
     expect(container.firstElementChild).toBeNull()
