@@ -124,7 +124,7 @@ describe('shared dialog shell', () => {
     expect(dialog).toHaveClass('modal')
     expect(dialog).toHaveStyle({ maxWidth: '560px' })
     expect(dialog.querySelector('.modal-header')).toBeTruthy()
-    expect(dialog.querySelector('.modal-body')).toHaveStyle({ padding: 14 })
+    expect(dialog.querySelector('.modal-body')).toHaveStyle('padding: 14px')
 
     fireEvent.click(screen.getByRole('button', { name: 'Inner action' }))
     expect(onClose).not.toHaveBeenCalled()
