@@ -15,7 +15,9 @@ Reusable React UI primitives live in src/ui/. Import from the barrel file.
 - If a shared primitive's default styling differs from an established page, use a narrowly-scoped compatibility class while migrating. Do not silently change the default primitive to suit one page or restyle the old page to fit the primitive.
 
 ## Available primitives
-- Page, Grid and Stack: standard page spacing and responsive layout composition.
+- Page and PageScaffold: standard page composition, header/toolbar/content slots and a predictable flex/scroll contract without imposing a visual redesign.
+- Grid and Stack: standard responsive layout composition.
+- FilterBar: shared semantic wrapper that retains the established `.filter-bar` styling.
 - Button and IconButton: consistent actions, sizes, focus states and disabled/loading behaviour.
 - Badge: neutral and semantic status labels.
 - Card: standard bordered surface.
@@ -42,3 +44,10 @@ The library stylesheet is loaded once from src/styles/global.css. It uses the ex
 - Keep the richer portal-based `Tooltip` distinct from lightweight CSS `data-tooltip` hints; they have different interaction and content requirements. Likewise, retain the worker-profile `SectionCard` styling rather than replacing it with the generic Card surface, and keep the virtualised roster table specialised.
 - A wider presentation sweep also consolidated portrait loading/fallbacks in `ImageFrame`, fractional stars in `StarRating`, and face/heel marks in `FaceHeelIndicator`. These are domain-level shared components, not generic UI primitives.
 - Keep TEW-specific presentation in domain components rather than expanding the generic UI layer. `src/components/RatingPill.tsx` is the first shared domain primitive: roster and worker-profile rating badges use the same rating-format logic but retain their distinct established colour scales and font sizes. `src/components/StarRating.tsx` centralises fractional star drawing for general star displays and roster member cards; callers retain control of gold/silver eligibility and sizing. `src/components/FaceHeelIndicator.tsx` shares the face/heel icon and label between roster cells and member cards while allowing each context to retain its established size and colour token. `src/components/ImageFrame.tsx` centralises image loading, error handling and the standard placeholder for both lightweight person images and full worker portraits, while preserving custom class-based roster layouts. The worker profile's form-summary badges and chart tooltip now use the same primitive with their original compact sizing. `MemberCard` remains a good example of a specialised component shared by the two matching roster subviews. Avoid copying bespoke page behaviour into generic primitives.
+
+
+### Page-level adoption
+- DiaryTab now uses PageScaffold for its content/scroll region and FilterBar for its existing entry-count/action row. The legacy padding, filter-bar styling, table markup and row interactions are retained.
+- ScheduleTab now uses PageScaffold for its content/scroll region, retaining its existing 20px padding, month grouping, show rows, logo fallback and Add Segment action.
+- The ScheduleTab migration also removed a duplicated empty-state message that was rendered twice when no shows were scheduled.
+- These are structural migrations only. Do not use PageScaffold as a reason to force identical page headers or filter controls onto screens with different navigation and density requirements.
