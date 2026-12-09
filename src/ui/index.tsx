@@ -36,10 +36,10 @@ export function Badge({ children, tone = 'neutral', className = '' }: { children
   return <span className={'ui-badge ui-badge--' + tone + (className ? ' ' + className : '')}>{children}</span>
 }
 
-export function Card({ children, padding = 'md', className = '', as: Element = 'div' }: {
-  children: ReactNode; padding?: 'none' | 'sm' | 'md'; className?: string; as?: 'div' | 'article' | 'section'
+export function Card({ children, padding = 'md', className = '', style, as: Element = 'div' }: {
+  children: ReactNode; padding?: 'none' | 'sm' | 'md'; className?: string; style?: CSSProperties; as?: 'div' | 'article' | 'section'
 }) {
-  return <Element className={'ui-card ui-card--padding-' + padding + (className ? ' ' + className : '')}>{children}</Element>
+  return <Element className={'ui-card ui-card--padding-' + padding + (className ? ' ' + className : '')} style={style}>{children}</Element>
 }
 
 export function PageHeader({ title, description, eyebrow, actions, className = '' }: {
