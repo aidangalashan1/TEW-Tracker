@@ -1,0 +1,42 @@
+import { useState } from 'react'
+import { Badge, Button, Card, Divider, EmptyState, LoadingState, PageHeader, SearchInput, Section, StatCard } from './index'
+
+/** Visual catalogue for checking shared UI variants during development. */
+export function UIShowcase() {
+  const [query, setQuery] = useState('')
+  return <div className="ui-showcase">
+    <PageHeader eyebrow="Developer reference" title="UI component library"
+      description="Shared building blocks for consistent TEW Tracker pages."
+      actions={<Badge tone="success">Core library</Badge>} />
+    <Section title="Actions" description="Standard action hierarchy and sizes.">
+      <div className="ui-showcase__row">
+        <Button variant="primary">Primary</Button><Button variant="secondary">Secondary</Button>
+        <Button variant="ghost">Ghost</Button><Button variant="danger">Danger</Button>
+        <Button size="sm">Small</Button><Button loading>Loading</Button>
+      </div>
+    </Section>
+    <Divider />
+    <Section title="Status labels">
+      <div className="ui-showcase__row">
+        <Badge>Neutral</Badge><Badge tone="accent">Accent</Badge><Badge tone="success">Success</Badge>
+        <Badge tone="warning">Warning</Badge><Badge tone="danger">Danger</Badge><Badge tone="info">Info</Badge>
+      </div>
+    </Section>
+    <Divider />
+    <Section title="Cards and metrics">
+      <div className="ui-showcase__grid">
+        <StatCard label="Roster size" value="128" detail="Across all active divisions" tone="accent" />
+        <StatCard label="Champions" value="8" detail="Current title holders" tone="success" />
+        <Card><strong>Standard card</strong><p className="ui-showcase__muted">A reusable content surface.</p></Card>
+      </div>
+    </Section>
+    <Divider />
+    <Section title="Search and states">
+      <div className="ui-showcase__row">
+        <SearchInput aria-label="Example search" value={query} onChange={event => setQuery(event.target.value)} onClear={() => setQuery('')} />
+        <LoadingState label="Loading example" compact />
+      </div>
+      <EmptyState title="Nothing to display" description="Use this state when a page has no matching records." />
+    </Section>
+  </div>
+}
