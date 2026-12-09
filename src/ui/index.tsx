@@ -381,6 +381,19 @@ export function Stack({ children, gap = 'md', direction = 'vertical', className 
     style={align ? { alignItems: align } : undefined}>{children}</div>
 }
 
+/**
+ * Shared identity/hero panel used at the top of entity detail pages.
+ * The default measurements match the established profile header treatment;
+ * callers may override them for entity-specific layouts.
+ */
+export function EntityHeader({ children, className = '', style }: {
+  children: ReactNode
+  className?: string
+  style?: CSSProperties
+}) {
+  return <header className={'ui-entity-header' + (className ? ' ' + className : '')} style={style}>{children}</header>
+}
+
 export interface PageScaffoldProps {
   /** Optional page-level heading, tabs or other top-of-page content. */
   header?: ReactNode
