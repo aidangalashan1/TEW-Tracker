@@ -38,18 +38,7 @@ export function Sidebar() {
           <div
             key={page.id}
             className={`nav-item ${currentPage === page.id ? 'active' : ''} ${dragIndex === idx ? 'dragging' : ''} ${dropIndex === idx ? 'drop-target' : ''}`}
-            role="button"
-            aria-label={page.label}
-            tabIndex={0}
-            aria-current={currentPage === page.id ? 'page' : undefined}
             onClick={() => setCurrentPage(page.id)}
-            onKeyDown={event => {
-              if (event.target !== event.currentTarget) return
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault()
-                setCurrentPage(page.id)
-              }
-            }}
             draggable
             onDragStart={e => {
               e.dataTransfer.effectAllowed = 'move'
@@ -81,7 +70,6 @@ export function Sidebar() {
               <button
                 className="nav-item-remove"
                 title="Remove page"
-                aria-label={`Remove ${page.label} page`}
                 onClick={e => {
                   e.stopPropagation()
                   removePage(page.id)
@@ -100,14 +88,7 @@ export function Sidebar() {
             <span style={{ flex: 1 }}>UI Component Library</span>
           </div>
         )}
-        <div className="nav-item nav-item-add" role="button" tabIndex={0}
-          onClick={() => setShowAddPage(true)}
-          onKeyDown={event => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              setShowAddPage(true)
-            }
-          }}>
+        <div className="nav-item nav-item-add" onClick={() => setShowAddPage(true)}>
           <span className="nav-item-icon">+</span>
           Add Page
         </div>
