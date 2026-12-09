@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Badge, Button, Checkbox, DataTable, Dialog, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle } from './index'
+import { Badge, Button, Checkbox, DataTable, Dialog, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle, PageScaffold, FilterBar } from './index'
 
 describe('shared UI primitives', () => {
   it('prevents interaction while a button is loading', () => {
@@ -111,6 +111,28 @@ describe('shared page composition', () => {
   })
 })
 
+
+
+  it('composes page headers, toolbars and a flexible content region without imposing feature styling', () => {
+    render(
+      <PageScaffold header={<h1>Diary</h1>} toolbar={<FilterBar><span>3 entries</span></FilterBar>}
+        contentClassName="diary-content" contentStyle={{ padding: 20 }} overflow="auto">
+        <p>Page content</p>
+      </PageScaffold>
+    )
+    const scaffold = screen.getByText('Page content').closest('.ui-page-scaffold')
+    expect(scaffold).toBeInTheDocument()
+    expect(scaffold?.querySelector('.ui-page-scaffold__header')).toHaveTextContent('Diary')
+    expect(scaffold?.querySelector('.ui-page-scaffold__toolbar')).toHaveClass('ui-filter-bar')
+    expect(scaffold?.querySelector('.ui-page-scaffold__content')).toHaveClass('diary-content')
+    expect(scaffold?.querySelector('.ui-page-scaffold__content')).toHaveStyle({ padding: '20px', overflow: 'auto' })
+    expect(scaffold).toHaveStyle({ height: '100%' })
+  })
+
+  it('keeps the established filter-bar class while adding a shared semantic hook', () => {
+    render(<FilterBar className="diary-filters"><span>Entry count</span></FilterBar>)
+    expect(screen.getByText('Entry count').parentElement).toHaveClass('filter-bar', 'ui-filter-bar', 'diary-filters')
+  })
 
 describe('shared dialog shell', () => {
   it('keeps the legacy modal structure and closes only from the backdrop or close control', () => {
