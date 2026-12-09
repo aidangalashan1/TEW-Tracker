@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes, KeyboardEvent } from 'react'
 
 export type UIStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
 
@@ -122,7 +122,7 @@ export interface SelectOption {
   disabled?: boolean
 }
 
-export function Select({ options, placeholder, className = '', ...props }: Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'children'> & {
+export function Select({ options, placeholder, className = '', ...props }: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children'> & {
   options: SelectOption[]
   placeholder?: string
 }) {
@@ -132,7 +132,7 @@ export function Select({ options, placeholder, className = '', ...props }: Omit<
   </select>
 }
 
-export function Textarea({ className = '', ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea className={'ui-textarea' + (className ? ' ' + className : '')} {...props} />
 }
 
@@ -152,7 +152,7 @@ export function FormField({ label, htmlFor, hint, error, required, children, cla
   </div>
 }
 
-export function Checkbox({ label, description, className = '', ...props }: React.InputHTMLAttributes<HTMLInputElement> & {
+export function Checkbox({ label, description, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & {
   label: ReactNode
   description?: ReactNode
 }) {
@@ -179,7 +179,7 @@ export function Toggle({ checked, onChange, label, description, disabled, classN
       <span className="ui-toggle__label">{label}</span>
       {description && <span className="ui-toggle__description">{description}</span>}
     </span>
-    <button type="button" role="switch" aria-checked={checked} aria-label={typeof label === 'string' ? label : undefined}
+    <button type="button" role="switch" aria-checked={checked} aria-label={typeof label === 'string' ? label : 'Toggle setting'}
       name={name} disabled={disabled} className="ui-toggle__switch" onClick={() => onChange(!checked)}>
       <span className="ui-toggle__thumb" />
     </button>
@@ -200,7 +200,7 @@ export function Tabs({ tabs, value, onChange, ariaLabel = 'Tabs', className = ''
   ariaLabel?: string
   className?: string
 }) {
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     const enabled = tabs.filter(tab => !tab.disabled)
     if (!enabled.length) return
@@ -209,7 +209,8 @@ export function Tabs({ tabs, value, onChange, ariaLabel = 'Tabs', className = ''
     const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? enabled.length - 1
       : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length
     onChange(enabled[nextIndex].id)
-    const target = event.currentTarget.querySelector<HTMLButtonElement>('[data-tab-id="' + enabled[nextIndex].id + '"]')
+    const target = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+      .find(button => button.dataset.tabId === enabled[nextIndex].id)
     target?.focus()
   }
   const activeTab = tabs.find(tab => tab.id === value)
