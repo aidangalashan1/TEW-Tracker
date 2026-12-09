@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useApp } from './context/AppContext'
 import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
@@ -6,7 +6,7 @@ import { PopoutTitleBar } from './components/PopoutTitleBar'
 import { PageRouter } from './PageRouter'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import trackerLogo from './assets/TrackerLogo.png'
-import { PageTabDropdown } from './components/PageTabDropdown'
+import moveDownIcon from './assets/UI icons/movedown.png'
 import { WORKER_LIST_PAGE_ID } from './pages/pageStorage'
 import type { StorylinesSubTab, RosterTab } from './context/UIContext'
 
@@ -19,6 +19,44 @@ const ROSTER_SUB_TABS: { id: RosterTab; label: string }[] = [
   { id: 'workers', label: 'Full Roster' },
   { id: 'developmental', label: 'Developmental' },
 ]
+
+
+interface PageTabDropdownItem {
+  id: string
+  label: string
+}
+
+/** Shared mouse-driven dropdown used by the roster and booking page tabs. */
+function PageTabDropdown({ label, active, items, selectedId, onSelect, onTabClick }: {
+  label: string
+  active: boolean
+  items: PageTabDropdownItem[]
+  selectedId: string
+  onSelect: (id: string) => void
+  onTabClick?: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const selectedLabel = items.find(item => item.id === selectedId)?.label || label
+
+  return (
+    <div className={`page-tab page-tab-dropdown${active ? ' active' : ''}`}
+      onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <span className="page-tab-dropdown__label" onClick={onTabClick}>{selectedLabel}</span>
+      <img className="page-tab-dropdown__chevron" src={moveDownIcon} alt="" />
+      {open && (
+        <div className="page-tab-dropdown__menu">
+          {items.map(item => (
+            <div key={item.id}
+              className={`page-tab-dropdown__item${item.id === selectedId ? ' is-selected' : ''}`}
+              onClick={() => { onSelect(item.id); setOpen(false) }}>
+              {item.label}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function AppLayout({ popout = false }: { popout?: boolean } = {}) {
   const { currentPage, db, appReady, syncWorkspace, rosterTab, setRosterTab, creativeTab, setCreativeTab, storylinesSubTab, setStorylinesSubTab } = useApp()
