@@ -522,6 +522,8 @@
 }
 .sidebar-dialog__body--centered {
   justify-content: center;
+}
+.sidebar-dialog__body--aligned {
   align-items: center;
 }
 .sidebar-dialog__message {
