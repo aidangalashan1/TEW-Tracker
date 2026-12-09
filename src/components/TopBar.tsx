@@ -213,7 +213,7 @@ export function TopBar() {
             </button>
           </div>
           <div style={{ position: 'relative', display: 'inline-flex' }}>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#fff', marginLeft: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, userSelect: 'none' }} onClick={() => setRosterOpen(p => !p)}>
+            <div className="topbar-worker-title" onClick={() => setRosterOpen(p => !p)}>
               {workerName || 'Worker'}
               <img src={moveDownIcon} alt="" style={{ width: 12, height: 12, filter: 'brightness(0) invert(0.6)' }} />
             </div>
@@ -240,17 +240,17 @@ export function TopBar() {
       ) : isBeltEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
-          <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{beltName || 'Belt'}</div>
+          <div className="topbar-entity-title">{beltName || 'Belt'}</div>
         </div>
       ) : isPastShowEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
-          <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{pastShowName || 'Past Show'}</div>
+          <div className="topbar-entity-title">{pastShowName || 'Past Show'}</div>
         </div>
       ) : isTvEpisodeEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
-          <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{tvEpisodeName || 'TV Episode'}</div>
+          <div className="topbar-entity-title">{tvEpisodeName || 'TV Episode'}</div>
         </div>
       ) : (
         <>
@@ -269,7 +269,7 @@ export function TopBar() {
                 onClick={e => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setFedPos({ top: r.bottom + 4, left: r.left, width: Math.max(r.width, 220) }); setFedOpen(p => !p) }} onError={() => setLogoErr(true)} />
             )}
             <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }} onClick={e => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setFedPos({ top: r.bottom + 4, left: r.left, width: Math.max(r.width, 220) }); setFedOpen(p => !p) }}>
-              <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1 }}>{displayFed?.name || 'TEW Tracker'}</div>
+              <div className="topbar-entity-title">{displayFed?.name || 'TEW Tracker'}</div>
               <img src={moveDownIcon} alt="" style={{ width: 12, height: 12, filter: 'brightness(0) invert(0.6)', marginTop: 8 }} />
             </div>
           </div>
