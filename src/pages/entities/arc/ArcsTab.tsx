@@ -91,7 +91,7 @@ function EditableCell({
       title="Click to edit"
     >
       {value || placeholder || 'Click to add…'}
-    </PageScaffold>
+    </div>
   )
 }
 
@@ -430,6 +430,6 @@ export function ArcsTab() {
           allBrands={allBrands}
         />
       )}
-    </div>
+    </PageScaffold>
   )
 }
