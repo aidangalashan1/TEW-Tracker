@@ -153,7 +153,7 @@ export function FormField({ label, htmlFor, hint, error, required, children, cla
   </div>
 }
 
-export function Checkbox({ label, description, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & {
+export function Checkbox({ label, description, className = '', ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   label: ReactNode
   description?: ReactNode
 }) {
