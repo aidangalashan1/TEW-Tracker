@@ -1,9 +1,7 @@
 import { useApp } from '../../../context/AppContext'
 import type { Worker, Belt } from '../../../api-types'
-import faceIcon from '../../../assets/UI icons/face.png'
-import heelIcon from '../../../assets/UI icons/heel.png'
 import { StarRating } from '../../../components/StarRating'
-import { COLOR_FACE, COLOR_HEEL } from '../../../lib/colors'
+import { FaceHeelIndicator } from '../../../components/FaceHeelIndicator'
 
 /** A roster member's card: picture, name, face/heel, star rating — shared by
  *  a belt's current champion(s) (ChampionsTab) and a tag team/stable's
@@ -32,10 +30,9 @@ export function MemberCard({ worker, tag, belts }: { worker: Worker; tag?: strin
       )}
       <span className="text-xs text-semibold text-center" style={{ lineHeight: 1.2 }}>{worker.name}</span>
       {isFace != null && (
-        <div className="flex items-center gap-1">
-          <span className="inline-block" style={{ width: 12, height: 12, backgroundColor: isFace ? COLOR_FACE : COLOR_HEEL, mask: `url(${isFace ? faceIcon : heelIcon}) center/contain no-repeat`, WebkitMask: `url(${isFace ? faceIcon : heelIcon}) center/contain no-repeat` }} />
-          <span className="text-xs" style={{ color: isFace ? COLOR_FACE : COLOR_HEEL }}>{isFace ? 'Face' : 'Heel'}</span>
-        </div>
+        <span className="text-xs">
+          <FaceHeelIndicator face={isFace} size={12} />
+        </span>
       )}
       {worker.current_stars > 0 && (
         <StarRating
