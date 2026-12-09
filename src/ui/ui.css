@@ -95,3 +95,14 @@
 .ui-data-table__sort span{color:var(--accent);font-size:11px}
 .ui-data-table__empty{height:96px;color:var(--text-muted)!important;text-align:center!important}
 .ui-data-table__caption{padding:8px 10px;color:var(--text-secondary);font-size:10px;text-align:left}
+
+
+/* Page composition */
+.ui-page{display:flex;flex-direction:column;min-width:0;width:100%}
+.ui-page--compact{gap:12px}.ui-page--normal{gap:18px}.ui-page--relaxed{gap:24px}
+.ui-grid{display:grid;min-width:0;width:100%}
+.ui-grid--gap-sm{gap:8px}.ui-grid--gap-md{gap:12px}.ui-grid--gap-lg{gap:18px}
+.ui-stack{display:flex;min-width:0}
+.ui-stack--vertical{flex-direction:column}
+.ui-stack--horizontal{flex-direction:row;flex-wrap:wrap}
+.ui-stack--gap-sm{gap:8px}.ui-stack--gap-md{gap:12px}.ui-stack--gap-lg{gap:18px}
