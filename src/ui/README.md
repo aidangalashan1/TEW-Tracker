@@ -11,6 +11,7 @@ Reusable React UI primitives live in src/ui/. Import from the barrel file.
 - Preserve existing class names and styles while migrating. A migration should not change behaviour unless that change is intentional and tested.
 
 ## Available primitives
+- Page, Grid and Stack: standard page spacing and responsive layout composition.
 - Button and IconButton: consistent actions, sizes, focus states and disabled/loading behaviour.
 - Badge: neutral and semantic status labels.
 - Card: standard bordered surface.
