@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Badge, Button, Checkbox, DataTable, Dialog, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle, PageScaffold, FilterBar, EntityHeader } from './index'
+import { Badge, Button, Checkbox, DataTable, Dialog, EmptyState, FormField, Grid, LoadingState, Page, SearchInput, Select, Stack, StatCard, Tabs, Toggle, PageScaffold, FilterBar, EntityHeader, EntityPanel } from './index'
 
 describe('shared UI primitives', () => {
   it('prevents interaction while a button is loading', () => {
@@ -121,6 +121,18 @@ describe('entity detail composition', () => {
     rerender(<EntityHeader style={{ marginBottom: 12 }} className="show-profile-header"><h1>Event</h1></EntityHeader>)
     expect(screen.getByRole('banner')).toHaveClass('show-profile-header')
     expect(screen.getByRole('banner')).toHaveStyle({ marginBottom: '12px' })
+  })
+})
+
+describe('entity detail panels', () => {
+  it('retains the legacy entity panel surface and supports page-scoped layout overrides', () => {
+    const { rerender } = render(<EntityPanel><h2>Past Episodes</h2></EntityPanel>)
+    const panel = screen.getByText('Past Episodes').parentElement
+    expect(panel).toHaveClass('ui-entity-panel')
+    rerender(<EntityPanel as="section" style={{ marginBottom: 12 }} className="show-panel"><h2>Segments</h2></EntityPanel>)
+    const section = screen.getByRole('region')
+    expect(section).toHaveClass('ui-entity-panel', 'show-panel')
+    expect(section).toHaveStyle({ marginBottom: '12px' })
   })
 })
 
