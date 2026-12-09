@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { EntityHeader } from '../../ui'
+import { EntityHeader, EntityPanel } from '../../ui'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../context/AppContext'
 import { api } from '../../api'
@@ -70,7 +70,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
       </div>
 
       <div style={{ display: 'flex', gap: 12 }}>
-      <div style={{ flex: 1, background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+      <EntityPanel style={{ flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5 }}>Planned Segments</div>
           <button className="manage-view-btn" style={{ fontSize: 11, padding: '2px 6px', display: 'flex', alignItems: 'center', gap: 3 }} onClick={() => setShowEditor(true)}>
@@ -158,7 +158,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
         ) : (
           <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No segments planned yet</div>
         )}
-      </div>
+      </EntityPanel>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5 }}>Previous Episodes</div>
         {pastEpisodes.length > 0 ? (
