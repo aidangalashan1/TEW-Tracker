@@ -123,7 +123,7 @@ describe('page-level composition', () => {
     const scaffold = screen.getByText('Page content').closest('.ui-page-scaffold')
     expect(scaffold).toBeInTheDocument()
     expect(scaffold?.querySelector('.ui-page-scaffold__header')).toHaveTextContent('Diary')
-    expect(scaffold?.querySelector('.ui-page-scaffold__toolbar')).toHaveClass('ui-filter-bar')
+    expect(scaffold?.querySelector('.ui-page-scaffold__toolbar .ui-filter-bar')).toBeInTheDocument()
     expect(scaffold?.querySelector('.ui-page-scaffold__content')).toHaveClass('diary-content')
     expect(scaffold?.querySelector('.ui-page-scaffold__content')).toHaveStyle({ padding: '20px', overflow: 'auto' })
   })
