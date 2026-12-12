@@ -7,18 +7,6 @@ import { isPopoutWindow, popoutInitialPage, popoutInitialUI, popoutInitialFocuse
 import { initUiScale } from './lib/uiScale'
 import { initAutoUpdatePreference } from './lib/autoUpdate'
 
-function shutdownBackend() {
-  for (let i = 0; i < 3; i++) {
-    try {
-      const xhr = new XMLHttpRequest()
-      xhr.open('POST', 'http://127.0.0.1:8567/api/system/shutdown', false)
-      xhr.setRequestHeader('Content-Type', 'application/json')
-      xhr.send()
-      return
-    } catch {}
-  }
-}
-
 export default function App() {
   // Every window (main or popout) is its own Electron renderer/webContents,
   // so each needs this call — applies the user's stored Settings-page zoom
@@ -30,21 +18,6 @@ export default function App() {
   useEffect(() => {
     if (isPopoutWindow) return
     initAutoUpdatePreference()
-  }, [])
-
-  useEffect(() => {
-    // Only the main window's close should tear down the shared backend — a
-    // popout is just another view onto the same already-running Python
-    // process (see lib/popout.ts), so closing one must leave it alone.
-    if (isPopoutWindow) return
-    // Only shut the backend down when the window is actually closing —
-    // visibilitychange also fires with 'hidden' on a plain Alt-Tab or
-    // minimize (e.g. switching to TEW itself), which used to kill the
-    // backend on every such switch.
-    window.addEventListener('beforeunload', shutdownBackend)
-    return () => {
-      window.removeEventListener('beforeunload', shutdownBackend)
-    }
   }, [])
 
   return (

@@ -4,6 +4,7 @@ import { api } from '../../../api'
 import useSWR from '../../../hooks/useApi'
 import { fmtDateOrdinal } from '../../../lib/dates'
 import plusIcon from '../../../assets/UI icons/plus.png'
+import { FilterBar, PageScaffold } from '../../../ui'
 
 export function DiaryTab() {
   const { focusedFed, playerFed, navigateToEntity } = useApp()
@@ -31,14 +32,14 @@ export function DiaryTab() {
   if (isLoading) return <div className="loading" style={{ padding: 24 }}>Loading...</div>
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 20 }}>
-      <div className="filter-bar">
+    <PageScaffold contentStyle={{ padding: 20 }}>
+      <FilterBar>
         <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{entries.length} entries</span>
         <button className="manage-view-btn" onClick={createEntry} disabled={creating}>
           <img src={plusIcon} alt="" className="w-14 h-14" />
           New Entry
         </button>
-      </div>
+      </FilterBar>
       <div className="data-table-wrapper">
         <table className="data-table">
           <thead>
@@ -80,6 +81,6 @@ export function DiaryTab() {
           </tbody>
         </table>
       </div>
-    </div>
+    </PageScaffold>
   )
 }

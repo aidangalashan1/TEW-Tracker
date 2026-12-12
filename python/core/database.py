@@ -1,7 +1,7 @@
 import os
 import pyodbc
 
-_MDB_PASSWORD = "20YearsOfTEW"
+from core.access import build_access_connection_string
 _current_path = None
 
 
@@ -33,7 +33,7 @@ def _classify_driver_error(exc: pyodbc.Error) -> DatabaseDriverError | None:
 
 
 def _conn_string(path: str) -> str:
-    return f"DRIVER={{Microsoft Access Driver (*.mdb, *.accdb)}};DBQ={path};PWD={_MDB_PASSWORD};ReadOnly=True;Exclusive=0;Pooling=False;"
+    return build_access_connection_string(path)
 
 
 def test_connection(path: str) -> None:

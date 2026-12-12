@@ -5,6 +5,7 @@ import useSWR from '../../../hooks/useApi'
 import { fmtDateOrdinal as fmtDate, groupByLabel, monthLabel } from '../../../lib/dates'
 import { ratingColor } from '../../../lib/colors'
 import { formatRatingPct } from '../../../lib/grade'
+import { PageScaffold } from '../../../ui'
 
 /** One-line segment pill matching the entity pages' segment-row visual
  *  language (dark rounded row, bold text, rating badge) — just without the
@@ -118,7 +119,7 @@ export function SegmentsTab() {
   const cardStyle: CSSProperties = { background: 'var(--bg-secondary)', borderRadius: 8, padding: '10px 12px', minWidth: 0 }
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 20 }}>
+    <PageScaffold contentStyle={{ padding: 20, overflow: 'auto', boxSizing: 'border-box' }}>
       {groups.length === 0 && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No shows found</div>}
       {groups.map(group => (
         <div key={group.label} style={{ marginBottom: 14 }}>
@@ -155,6 +156,6 @@ export function SegmentsTab() {
           </div>
         </div>
       ))}
-    </div>
+    </PageScaffold>
   )
 }

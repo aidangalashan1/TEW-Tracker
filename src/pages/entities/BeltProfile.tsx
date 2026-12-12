@@ -1,4 +1,5 @@
 import { useApp } from '../../context/AppContext'
+import { EntityHeader, EntityPanel } from '../../ui'
 import useSWR from '../../hooks/useApi'
 import { api } from '../../api'
 import { ratingColor } from '../../lib/colors'
@@ -64,7 +65,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader style={{ marginBottom: 12 }}>
         {belt.picture ? (
           <img src={img('Belts/' + belt.picture)} alt="" style={{ objectFit: 'contain', borderRadius: 8, flexShrink: 0 }} />
         ) : (
@@ -84,7 +85,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
             </div>
           </>
         )}
-      </div>
+      </EntityHeader>
 
       <div style={{ width: '100%', height: 1, background: 'var(--border-color)', marginBottom: 12 }} />
 
@@ -93,7 +94,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
         {vacant ? (
           <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Vacant</div>
         ) : (
-          <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', display: 'flex' }}>
+          <EntityPanel style={{ display: 'flex' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
               {allChamps.map((champ, ci) => {
                 const holderUid = [belt.holder1, belt.holder2, h3][ci]
@@ -161,7 +162,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
                 </div>
               </>
             )}
-          </div>
+          </EntityPanel>
         )}
       </div>
 
@@ -183,7 +184,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
         const sortedByDays = [...winMap.entries()].sort((a, b) => b[1].days - a[1].days)
         return (
           <div style={{ display: 'flex', gap: 12 }}>
-            <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', flex: 1, minWidth: 300 }}>
+            <EntityPanel style={{ flex: 1, minWidth: 300 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Title History</div>
               <div style={{ maxHeight: 400, overflowY: 'auto' }}>
                 {entries.map((e, i) => (
@@ -204,8 +205,8 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
                   </div>
                 ))}
               </div>
-            </div>
-            <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', flex: 1, minWidth: 200 }}>
+            </EntityPanel>
+            <EntityPanel style={{ flex: 1, minWidth: 200 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Most Wins</div>
               <div style={{ maxHeight: 400, overflowY: 'auto' }}>
                 {sorted.map(([name, data], i) => (
@@ -221,8 +222,8 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
                   </div>
                 ))}
               </div>
-            </div>
-            <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', flex: 1, minWidth: 200 }}>
+            </EntityPanel>
+            <EntityPanel style={{ flex: 1, minWidth: 200 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Longest Reign</div>
               <div style={{ maxHeight: 400, overflowY: 'auto' }}>
                 {[...entries].sort((a, b) => {
@@ -258,8 +259,8 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
                   )
                 })}
               </div>
-            </div>
-            <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', flex: 1, minWidth: 200 }}>
+            </EntityPanel>
+            <EntityPanel style={{ flex: 1, minWidth: 200 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Most Days</div>
               <div style={{ maxHeight: 400, overflowY: 'auto' }}>
                 {sortedByDays.map(([name, data], i) => (
@@ -275,8 +276,8 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
                   </div>
                 ))}
               </div>
-            </div>
-            <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', flex: 1, minWidth: 200 }}>
+            </EntityPanel>
+            <EntityPanel style={{ flex: 1, minWidth: 200 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Prestige</div>
               {belt.prestige_history && belt.prestige_history.length > 0 ? (() => {
                 const vals = belt.prestige_history
@@ -319,7 +320,7 @@ export function BeltProfile({ beltUid }: { beltUid: number }) {
                   {belt.prestige != null ? `Current: ${formatRatingPct(belt.prestige.pct, ratingFormat)}` : 'No data'}
                 </div>
               )}
-            </div>
+            </EntityPanel>
           </div>
         )
       })()}

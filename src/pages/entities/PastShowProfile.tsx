@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EntityHeader, EntityPanel } from '../../ui'
 import { useMemo } from 'react'
 import { useApp } from '../../context/AppContext'
 import useSWR from '../../hooks/useApi'
@@ -50,7 +51,7 @@ export function PastShowProfile({ pastCardUid }: { pastCardUid: number }) {
 
   return (
     <div style={{ padding: 20, overflow: 'auto', height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader>
         {show.logo && <img src={img((show.is_tv ? 'TV/' : 'Events/') + show.logo)} alt="" style={{ width: 150, height: 150, objectFit: 'contain', borderRadius: 8, flexShrink: 0 }}
           onError={(e) => { (e.target as HTMLElement).style.display = 'none' }} />}
         <div style={{ flex: 1, alignSelf: 'flex-start' }}>
@@ -66,7 +67,7 @@ export function PastShowProfile({ pastCardUid }: { pastCardUid: number }) {
             <span style={{ fontSize: 36, fontWeight: 700, fontFamily: 'var(--font-family)' }}>{formatRatingPct(show.overall_rating, ratingFormat)}</span>
           </div>
         )}
-      </div>
+      </EntityHeader>
 
       <div className="flex justify-end mb-2">
         <label className="flex items-center gap-2 cursor-pointer" style={{ fontSize: 12, userSelect: 'none' }}
@@ -79,7 +80,7 @@ export function PastShowProfile({ pastCardUid }: { pastCardUid: number }) {
       </div>
 
       {show.matches && show.matches.length > 0 && (
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
             Segments ({show.matches.length})
           </div>
@@ -144,7 +145,7 @@ export function PastShowProfile({ pastCardUid }: { pastCardUid: number }) {
               </div>
             ))}
           </div>
-        </div>
+        </EntityPanel>
       )}
     </div>
   )

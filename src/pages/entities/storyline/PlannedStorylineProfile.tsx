@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { EntityHeader, EntityPanel } from '../../../ui'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../../context/AppContext'
 import { api, ArcItem, PlannedStoryline, ShowRef, UpcomingShow, PastShow } from '../../../api'
@@ -301,7 +302,7 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
 
   return (
     <div style={{ padding: 20, overflow: 'auto', height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader>
         <div style={{ flex: 1 }}>
           {editingName ? (
             <input
@@ -317,10 +318,10 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
             </div>
           )}
         </div>
-      </div>
+      </EntityHeader>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>Bio</div>
           {editingBio ? (
             <textarea
@@ -336,9 +337,9 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
               {storyline.notes || 'Click to add a bio…'}
             </div>
           )}
-        </div>
+        </EntityPanel>
 
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px', display: 'flex', gap: 20 }}>
+        <EntityPanel style={{ display: 'flex', gap: 20 }}>
           <div style={{ flex: 1 }}>
             <ShowRefRow label="Start Date" value={storyline.start_show} onPick={r => setShowField('start_show', r)} onUnlink={() => setShowField('start_show', null)}
               upcomingShows={upcomingShows} pastShows={pastShows} navigate={navigateToShow} img={img} />
@@ -347,10 +348,10 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
             <ShowRefRow label="End Date" value={storyline.end_show} onPick={r => setShowField('end_show', r)} onUnlink={() => setShowField('end_show', null)}
               upcomingShows={upcomingShows} pastShows={pastShows} navigate={navigateToShow} img={img} />
           </div>
-        </div>
+        </EntityPanel>
 
         {/* Workers */}
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Workers</div>
           {linkedWorkers.length > 0 && (
             <div className="flex flex-wrap gap-2" style={{ marginBottom: 6 }}>
@@ -392,10 +393,10 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
               {workerPickerList.length === 0 && <div className="si-empty">No signed workers match "{workerSearch}"</div>}
             </div>
           )}
-        </div>
+        </EntityPanel>
 
         {/* Linked Arcs */}
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Linked Arcs</div>
           {linkedArcItems.length > 0 ? linkedArcItems.map((a, i) => {
             const w = workerByUid(a.worker_uid)
@@ -427,9 +428,9 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
               {arcPickerList.length === 0 && <div className="si-empty">No arcs match "{arcSearch}"</div>}
             </div>
           )}
-        </div>
+        </EntityPanel>
 
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Past Segments ({pastSegments.length})</div>
           {pastSegments.length > 0 ? (() => {
             const groups = new Map<string, typeof pastSegments>()
@@ -463,9 +464,9 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
                 : 'No past segments found featuring any of the linked workers yet.'}
             </div>
           )}
-        </div>
+        </EntityPanel>
 
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>Linked Segments</div>
           {links && links.segments.length > 0
             ? links.segments.map((seg, i) => <LinkedSegmentSummary key={i} link={seg} />)
@@ -476,9 +477,9 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
               <UpcomingShowPicker shows={upcomingShows} img={img} onPick={show => { setShowSegmentPicker(false); setEditorShow(show) }} />
             </div>
           )}
-        </div>
+        </EntityPanel>
 
-        <div className="flex justify-between gap-2" style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel className="flex justify-between gap-2">
           <div className="flex gap-2">
             {confirmingDelete ? (
               <>
@@ -491,7 +492,7 @@ export function PlannedStorylineProfile({ storylineId }: { storylineId: string }
             )}
           </div>
           <button className="manage-view-btn" onClick={toggleArchived}>{storyline.archived ? 'Unarchive' : 'Archive'}</button>
-        </div>
+        </EntityPanel>
       </div>
       {editorShow && fedUid != null && createPortal(
         <CardEditor

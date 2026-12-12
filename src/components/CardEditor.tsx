@@ -7,8 +7,7 @@ import { useArcsData, ARC_LIST_FIELDS, type ArcListField } from '../pages/entiti
 import { Tooltip } from './Tooltip'
 import { mergeShortlistWorkers } from '../lib/shortlist'
 import plusIcon from '../assets/UI icons/plus.png'
-import faceIcon from '../assets/UI icons/face.png'
-import heelIcon from '../assets/UI icons/heel.png'
+import { FaceHeelIndicator } from './FaceHeelIndicator'
 import maleIcon from '../assets/UI icons/male.png'
 import femaleIcon from '../assets/UI icons/female.png'
 
@@ -415,10 +414,10 @@ export function CardEditor({ show, fedUid, onClose, initialWorkerUid, initialWor
                 <div className="toolbar card-editor-toolbar-group">
                   <button className={`btn ${dispFilter === 'all' ? 'active' : ''}`} onClick={() => setDispFilter('all')} style={{ color: '#fff' }}>All</button>
                   <button className={`btn ${dispFilter === 'face' ? 'active' : ''}`} onClick={() => setDispFilter('face')} style={{ color: dispFilter === 'face' ? undefined : '#22c55e' }}>
-                    <span style={{ display: 'inline-block', width: 14, height: 14, backgroundColor: '#22c55e', mask: `url(${faceIcon}) center/contain no-repeat`, WebkitMask: `url(${faceIcon}) center/contain no-repeat`, verticalAlign: 'middle' }} />
+                    <FaceHeelIndicator face size={14} showLabel={false} />
                   </button>
                   <button className={`btn ${dispFilter === 'heel' ? 'active' : ''}`} onClick={() => setDispFilter('heel')} style={{ color: dispFilter === 'heel' ? undefined : '#ef4444' }}>
-                    <span style={{ display: 'inline-block', width: 14, height: 14, backgroundColor: '#ef4444', mask: `url(${heelIcon}) center/contain no-repeat`, WebkitMask: `url(${heelIcon}) center/contain no-repeat`, verticalAlign: 'middle' }} />
+                    <FaceHeelIndicator face={false} size={14} showLabel={false} />
                   </button>
                 </div>
                 <div className="toolbar card-editor-toolbar-group">
@@ -468,7 +467,7 @@ export function CardEditor({ show, fedUid, onClose, initialWorkerUid, initialWor
                           {(() => { const u = workerPic(w); return u ? <img src={u} alt="" className="card-editor-worker-img" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} /> : <div className="card-editor-worker-img-placeholder" /> })()}
                           <span className="card-editor-worker-name">{w.name}</span>
                           {(w as any).is_shortlisted && <span className="shortlist-badge">SL</span>}
-                          {w.contract && <span style={{ display: 'inline-block', width: 12, height: 12, backgroundColor: w.contract?.face ? '#22c55e' : '#ef4444', mask: `url(${w.contract?.face ? faceIcon : heelIcon}) center/contain no-repeat`, WebkitMask: `url(${w.contract?.face ? faceIcon : heelIcon}) center/contain no-repeat` }} />}
+                          {w.contract && <FaceHeelIndicator face={!!w.contract.face} size={12} showLabel={false} />}
                         </div>
                       ))}
                     </div>

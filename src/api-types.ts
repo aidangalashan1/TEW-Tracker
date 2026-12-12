@@ -278,6 +278,28 @@ export interface Belt {
   picture: string;
   bio: string;
   belt_captured: string;
+  prestige_history?: number[];
+}
+
+export interface BeltHistoryHolder {
+  uid: number;
+  name: string;
+  picture: string;
+}
+
+export interface BeltHistoryEntry {
+  holders: BeltHistoryHolder[];
+  captured: string;
+  lost: string;
+  defences?: number;
+  team_name?: string;
+}
+
+export interface BeltHistoryGroup {
+  belt_uid: number;
+  belt_name: string;
+  belt_picture: string;
+  entries: BeltHistoryEntry[];
 }
 
 export interface GameInfo {

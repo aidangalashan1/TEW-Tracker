@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { EntityHeader, EntityPanel } from '../../ui'
 import { createPortal } from 'react-dom'
 import { useApp } from '../../context/AppContext'
 import { api } from '../../api'
@@ -47,7 +48,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
 
   return (
     <div style={{ padding: 20, overflow: 'auto', height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader>
         {logoUrl && <img src={logoUrl} alt="" style={{ width: 150, height: 150, objectFit: 'contain', borderRadius: 8, flexShrink: 0 }}
           onError={(e) => { (e.target as HTMLElement).style.display = 'none' }} />}
         <div style={{ flex: 1, alignSelf: 'flex-start' }}>
@@ -56,7 +57,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
             <div>{tvShow.lengthMin}min{tvShow.bShow ? ' · B-Show' : ''}</div>
           </div>
         </div>
-      </div>
+      </EntityHeader>
 
       <div className="flex justify-end mb-2">
         <label className="flex items-center gap-2 cursor-pointer" style={{ fontSize: 12, userSelect: 'none' }}
@@ -69,7 +70,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
       </div>
 
       <div style={{ display: 'flex', gap: 12 }}>
-      <div style={{ flex: 1, background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+      <EntityPanel style={{ flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5 }}>Planned Segments</div>
           <button className="manage-view-btn" style={{ fontSize: 11, padding: '2px 6px', display: 'flex', alignItems: 'center', gap: 3 }} onClick={() => setShowEditor(true)}>
@@ -157,7 +158,7 @@ export function ShowEpisodeProfile({ entityId }: { entityId: string }) {
         ) : (
           <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No segments planned yet</div>
         )}
-      </div>
+      </EntityPanel>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5 }}>Previous Episodes</div>
         {pastEpisodes.length > 0 ? (

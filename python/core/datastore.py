@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Callable
 import pyodbc
 
-_MDB_PASSWORD = "20YearsOfTEW"
+from core.access import build_access_connection_string
 
 _store = None
 _lock = threading.Lock()
@@ -158,15 +158,35 @@ class DataStore:
         with self._group_locks[group]:
             if group in self._loaded:
                 return
+
+            # Load into a private staging store. Loaders populate several
+            # related attributes (for example contracts plus its lookup
+            # indices); writing them directly onto the live store lets other
+            # threads observe partially-built groups before the lock is
+            # released, because already-created attributes bypass __getattr__.
+            staging = DataStore(self.mdb_path, version=self.version)
             conn = self._temp_conn()
             try:
                 cur = conn.cursor()
                 try:
-                    getattr(self, self._GROUPS[group][1])(cur)
+                    loader = self._GROUPS[group][1]
+                    getattr(staging, loader)(cur)
                 finally:
                     cur.close()
             finally:
                 conn.close()
+
+            attrs = self._GROUPS[group][0]
+            missing = [name for name in attrs if name not in staging.__dict__]
+            if missing:
+                raise RuntimeError(
+                    f"DataStore loader {self._GROUPS[group][1]} did not populate: "
+                    + ", ".join(missing)
+                )
+
+            # A single dict update publishes the fully-populated group only
+            # after every query and derived index has completed successfully.
+            self.__dict__.update({name: staging.__dict__[name] for name in attrs})
             self._loaded.add(group)
 
     def _fetch_all(self, cursor, sql: str, params: tuple = None) -> list[dict]:
@@ -176,7 +196,7 @@ class DataStore:
 
     def _temp_conn(self):
         return pyodbc.connect(
-            f"DRIVER={{Microsoft Access Driver (*.mdb, *.accdb)}};DBQ={self.mdb_path};PWD={_MDB_PASSWORD};ReadOnly=True;Exclusive=0;Pooling=False;",
+            build_access_connection_string(self.mdb_path),
             autocommit=True,
         )
 
@@ -460,7 +480,10 @@ def _settled_mtime(path: str, first_seen: float) -> float | None:
         if mtime == last:
             return mtime
         last = mtime
-    return last
+    # The file is still changing after the retry window. Do not publish a
+    # new datastore snapshot from a save that may still be in progress; the
+    # watcher will observe the next poll and try again.
+    return None
 
 
 def _watch_loop() -> None:

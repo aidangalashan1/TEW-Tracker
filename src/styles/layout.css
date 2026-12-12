@@ -340,3 +340,196 @@
   border-bottom-color: #fff;
 }
 
+
+/* Shared hover menu for the workspace's page-level dropdown tabs. */
+.page-tab-dropdown {
+  position: relative;
+  gap: 5px;
+}
+.page-tab-dropdown__label,
+.page-tab-dropdown__chevron {
+  display: inline-flex;
+  align-items: center;
+}
+.page-tab-dropdown__chevron {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  filter: brightness(0) invert(1);
+}
+.page-tab-dropdown__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  min-width: 170px;
+  padding: 4px;
+  background: var(--bg-card);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.page-tab-dropdown__item {
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.page-tab-dropdown__item:not(.is-selected):hover {
+  background: var(--bg-hover);
+}
+.page-tab-dropdown__item.is-selected {
+  color: var(--accent);
+  background: var(--bg-tertiary);
+}
+
+/* TopBar entity pickers — shared menu surfaces, row rhythm and selected states. */
+.topbar-roster-menu,
+.topbar-company-menu {
+  z-index: 1000;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.topbar-roster-menu {
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  min-width: 250px;
+  max-height: 400px;
+  background: var(--bg-secondary);
+}
+.topbar-company-menu {
+  position: fixed;
+  max-height: 300px;
+  padding: 4px;
+  background: var(--bg-card);
+}
+.topbar-roster-menu__item,
+.topbar-company-menu__item {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.topbar-roster-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.topbar-roster-menu__item:hover {
+  background: var(--bg-tertiary);
+}
+.topbar-roster-menu__item.is-selected {
+  background: var(--accent);
+  color: #fff;
+}
+.topbar-roster-menu__image,
+.topbar-roster-menu__placeholder {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+.topbar-roster-menu__image {
+  object-fit: cover;
+}
+.topbar-roster-menu__placeholder {
+  background: var(--bg-tertiary);
+}
+.topbar-roster-menu__loading {
+  padding: 6px 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.topbar-company-menu__group {
+  padding: 6px 10px 2px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.topbar-company-menu__item {
+  padding: 5px 10px;
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.topbar-company-menu__item:hover {
+  background: var(--bg-hover);
+}
+.topbar-company-menu__item.is-selected {
+  background: var(--bg-tertiary);
+  color: var(--accent);
+}
+.topbar-company-menu__name {
+  font-weight: 600;
+}
+.topbar-company-menu__meta {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.topbar-entity-title {
+  color: #fff;
+  font-size: 43px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.topbar-worker-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 700;
+  user-select: none;
+}
+
+/* Sidebar dialogs and utility controls share their layout without changing
+   the established modal surface, typography or button treatments. */
+.nav-item-label {
+  flex: 1;
+}
+.sidebar-logo-icon {
+  width: 24px;
+  height: 24px;
+  filter: brightness(0) invert(0.6);
+}
+.sidebar-action-btn__icon {
+  width: 18px;
+  height: 18px;
+}
+.sidebar-dialog--add {
+  max-width: 360px;
+}
+.sidebar-dialog--confirm {
+  max-width: 320px;
+  text-align: center;
+}
+.sidebar-dialog__body {
+  display: flex;
+  gap: 12px;
+}
+.sidebar-dialog__body--stacked {
+  flex-direction: column;
+}
+.sidebar-dialog__body--centered {
+  justify-content: center;
+}
+.sidebar-dialog__body--aligned {
+  align-items: center;
+}
+.sidebar-dialog__message {
+  margin: 0;
+}
+.sidebar-dialog__actions {
+  display: flex;
+  gap: 12px;
+}

@@ -13,13 +13,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "22.13.0"
           cache: npm
       - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install model-generation dependencies
+        run: pip install -r python/requirements.txt
+      - name: Generate TypeScript API types
+        run: python scripts/generate_types.py > src/api-types.ts
       - name: ESLint
         run: npm run lint
       - name: TypeScript
         run: npx tsc --noEmit
+      - name: Electron main-process syntax
+        run: node --check electron/main.js
       - name: Unit tests
         run: npm run test
 
@@ -31,9 +40,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest
-      # pyodbc / the Access driver aren't available on Linux CI, so the
-      # DB-backed tests skip themselves (pytest.importorskip). The pure
-      # calculation characterization tests still run.
+      - name: Install Python dependencies
+        run: pip install -r python/requirements.txt pytest
+      # The Access ODBC driver is Windows-only; tests that require a real
+      # TEW save or driver skip themselves on Linux.
       - name: pytest
         run: python -m pytest python/tests -q

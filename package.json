@@ -17,7 +17,13 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:python": "py -3.14 -m pytest python/tests -q"
+    "test:python": "py -3.14 -m pytest python/tests -q",
+    "setup:python": "py -3.14 -m pip install -r python/requirements.txt",
+    "predev": "npm run setup:python",
+    "prebuild": "npm run setup:python",
+    "predev:electron": "npm run setup:python",
+    "prebuild:python": "npm run setup:python",
+    "pretest:python": "npm run setup:python"
   },
   "build": {
     "appId": "com.tew.tracker",

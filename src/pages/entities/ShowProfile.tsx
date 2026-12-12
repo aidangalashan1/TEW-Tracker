@@ -1,4 +1,5 @@
 import { useApp } from '../../context/AppContext'
+import { EntityHeader, EntityPanel } from '../../ui'
 import useSWR from '../../hooks/useApi'
 import { api } from '../../api'
 import { formatRatingPct } from '../../lib/grade'
@@ -23,7 +24,7 @@ export function ShowProfile({ showUid, showType }: { showUid: number; showType: 
 
   return (
     <div style={{ padding: 20, overflow: 'auto', height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20, background: 'var(--bg-secondary)', borderRadius: 12, padding: '16px 20px' }}>
+      <EntityHeader>
         {show.logo && <img src={img('TV/' + show.logo)} alt="" style={{ width: 88, height: 88, objectFit: 'contain', borderRadius: 8, flexShrink: 0 }}
           onError={(e) => { (e.target as HTMLElement).style.display = 'none' }} />}
         <div>
@@ -33,10 +34,10 @@ export function ShowProfile({ showUid, showType }: { showUid: number; showType: 
           </div>
           {show.nextDate && <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Next: {fmtDate(show.nextDate)}</div>}
         </div>
-      </div>
+      </EntityHeader>
 
       {show.pastEpisodes && show.pastEpisodes.length > 0 && (
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 16px' }}>
+        <EntityPanel>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
             Past Episodes ({show.pastEpisodes.length})
           </div>
@@ -51,7 +52,7 @@ export function ShowProfile({ showUid, showType }: { showUid: number; showType: 
               </div>
             ))}
           </div>
-        </div>
+        </EntityPanel>
       )}
       {(!show.pastEpisodes || show.pastEpisodes.length === 0) && (
         <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>No past episodes found</div>

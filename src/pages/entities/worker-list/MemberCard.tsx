@@ -1,9 +1,7 @@
 import { useApp } from '../../../context/AppContext'
 import type { Worker, Belt } from '../../../api-types'
-import faceIcon from '../../../assets/UI icons/face.png'
-import heelIcon from '../../../assets/UI icons/heel.png'
-import starIcon from '../../../assets/UI icons/star.png'
-import { COLOR_FACE, COLOR_HEEL } from '../../../lib/colors'
+import { StarRating } from '../../../components/StarRating'
+import { FaceHeelIndicator } from '../../../components/FaceHeelIndicator'
 
 /** A roster member's card: picture, name, face/heel, star rating — shared by
  *  a belt's current champion(s) (ChampionsTab) and a tag team/stable's
@@ -32,32 +30,17 @@ export function MemberCard({ worker, tag, belts }: { worker: Worker; tag?: strin
       )}
       <span className="text-xs text-semibold text-center" style={{ lineHeight: 1.2 }}>{worker.name}</span>
       {isFace != null && (
-        <div className="flex items-center gap-1">
-          <span className="inline-block" style={{ width: 12, height: 12, backgroundColor: isFace ? COLOR_FACE : COLOR_HEEL, mask: `url(${isFace ? faceIcon : heelIcon}) center/contain no-repeat`, WebkitMask: `url(${isFace ? faceIcon : heelIcon}) center/contain no-repeat` }} />
-          <span className="text-xs" style={{ color: isFace ? COLOR_FACE : COLOR_HEEL }}>{isFace ? 'Face' : 'Heel'}</span>
-        </div>
+        <span className="text-xs">
+          <FaceHeelIndicator face={isFace} size={12} />
+        </span>
       )}
-      {worker.current_stars > 0 && (() => {
-        const iw = !worker.retired && (worker.positions.includes('Wrestler') || worker.positions.includes('Occasional'))
-        const cls = iw ? 'filter-star-gold' : 'filter-star-silver'
-        return (
-          <span className="inline-flex items-center" style={{ gap: 1 }}>
-            {Array.from({ length: 5 }, (_, i) => {
-              const remainder = worker.current_stars - i
-              if (remainder >= 1) return <img key={i} src={starIcon} alt="" className={`w-14 h-14 ${cls}`} />
-              if (remainder >= 0.5) return (
-                <span key={i} className="relative inline-block" style={{ width: 14, height: 14 }}>
-                  <img src={starIcon} alt="" className="w-14 h-14 absolute inset-0 filter-dark-30" />
-                  <span className="absolute inset-0 overflow-hidden flex items-center" style={{ width: '50%' }}>
-                    <img src={starIcon} alt="" className={`w-14 h-14 ${cls}`} />
-                  </span>
-                </span>
-              )
-              return <img key={i} src={starIcon} alt="" className="w-14 h-14 filter-dark-30" />
-            })}
-          </span>
-        )
-      })()}
+      {worker.current_stars > 0 && (
+        <StarRating
+          filled={worker.current_stars}
+          size={14}
+          tone={!worker.retired && (worker.positions.includes('Wrestler') || worker.positions.includes('Occasional')) ? 'gold' : 'silver'}
+        />
+      )}
       {tag && <span className="text-xs text-muted">{tag}</span>}
     </div>
   )

@@ -4,8 +4,7 @@ import { useApp } from '../../../context/AppContext'
 import { Worker } from '../../../api'
 import { NavChip } from '../../../components/NavChip'
 import conditionIcon from '../../../assets/UI icons/condition.png'
-import faceIcon from '../../../assets/UI icons/face.png'
-import heelIcon from '../../../assets/UI icons/heel.png'
+import { FaceHeelIndicator } from '../../../components/FaceHeelIndicator'
 import { ratingColor } from '../../../lib/colors'
 import { pctToGrade } from '../../../lib/grade'
 import { fmtDate } from '../../../lib/dates'
@@ -407,15 +406,8 @@ export function renderCell(opts: {
   }
 
   if (cs.id === 'dispo' && w.contract) {
-    const color = w.contract.face ? 'var(--accent-green)' : '#ef4444'
-    const icon = w.contract.face ? faceIcon : heelIcon
     return <div className="items-center h-full gap-3px">
-      <span className="inline-block w-14 h-14 flex-shrink-0" style={{
-        backgroundColor: color,
-        mask: `url(${icon}) center/contain no-repeat`,
-        WebkitMask: `url(${icon}) center/contain no-repeat`,
-      }} />
-      {pw >= 65 && <span style={{ color }}>{w.contract.face ? 'Face' : 'Heel'}</span>}
+      <FaceHeelIndicator face={w.contract.face} size={14} showLabel={pw >= 65} faceColor="var(--accent-green)" />
     </div>
   }
 

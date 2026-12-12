@@ -84,6 +84,28 @@ function groupFeds(feds: Federation[], playerFed: Federation | null): [string, F
   return sorted
 }
 
+
+/** Shared back/forward controls used by each entity and workspace header. */
+function HistoryControls({ goBack, goForward, canGoBack, canGoForward }: {
+  goBack: () => void
+  goForward: () => void
+  canGoBack: boolean
+  canGoForward: boolean
+}) {
+  const buttonStyle = { padding: '2px 4px', border: 'none', background: 'transparent' } as const
+  const iconStyle = { width: 16, height: 16, filter: 'brightness(0) invert(0.6)' } as const
+  return (
+    <>
+      <button className="btn" onClick={goBack} disabled={!canGoBack} style={buttonStyle} title="Back">
+        <img src={leftIcon} alt="" style={iconStyle} />
+      </button>
+      <button className="btn" onClick={goForward} disabled={!canGoForward} style={buttonStyle} title="Forward">
+        <img src={rightIcon} alt="" style={iconStyle} />
+      </button>
+    </>
+  )
+}
+
 export function TopBar() {
   const { currentPage, pages, playerFed, focusedFed, allFeds, setFocusedFed, navigateToEntity, img, goBack, goForward, canGoBack, canGoForward, rosterTab, creativeTab, storylinesSubTab } = useApp()
   const [logoErr, setLogoErr] = useState(false)
@@ -181,12 +203,7 @@ export function TopBar() {
     <div className="topbar" style={{ paddingLeft: 10 }}>
       {isWorkerEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginLeft: 4 }}>
             <button className="btn" onClick={() => { const id = perceptionOrder[currentPerceptionIdx - 1]; if (id) navigateToEntity('worker', id) }} disabled={currentPerceptionIdx <= 0} style={{ padding: 0, lineHeight: 0 }} title="Previous worker">
               <img src={moveUpIcon} alt="" style={{ width: 10, height: 10, filter: 'brightness(0) invert(0.6)', display: 'block' }} />
@@ -196,71 +213,49 @@ export function TopBar() {
             </button>
           </div>
           <div style={{ position: 'relative', display: 'inline-flex' }}>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#fff', marginLeft: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, userSelect: 'none' }} onClick={() => setRosterOpen(p => !p)}>
+            <div className="topbar-worker-title" onClick={() => setRosterOpen(p => !p)}>
               {workerName || 'Worker'}
               <img src={moveDownIcon} alt="" style={{ width: 12, height: 12, filter: 'brightness(0) invert(0.6)' }} />
             </div>
             {rosterOpen && (
-            <div ref={rosterRef} style={{ position: 'absolute', top: '100%', left: 8, zIndex: 1000, background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 6, maxHeight: 400, overflow: 'auto', minWidth: 250 }}>
+            <div ref={rosterRef} className="topbar-roster-menu">
               {rosterList.map(w => (
                 <div key={w.uid} onClick={() => { navigateToEntity('worker', w.uid); setRosterOpen(false) }}
-                  style={{ padding: '8px 12px', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, background: w.uid === workerUid ? 'var(--accent)' : 'transparent', color: w.uid === workerUid ? '#fff' : 'var(--text-primary)' }}
-                  onMouseEnter={e => { if (w.uid !== workerUid) (e.currentTarget as HTMLElement).style.background = 'var(--bg-tertiary)' }}
-                  onMouseLeave={e => { if (w.uid !== workerUid) (e.currentTarget as HTMLElement).style.background = 'transparent' }}>
+                  className={`topbar-roster-menu__item${w.uid === workerUid ? ' is-selected' : ''}`}>
                   {(() => {
                     const pic = w.contractPicture || w.picture
-                    if (!pic) return <div style={{ width: 28, height: 28, borderRadius: 4, background: 'var(--bg-tertiary)', flexShrink: 0 }} />
+                    if (!pic) return <div className="topbar-roster-menu__placeholder" />
                     return <img src={imageUrl('People/' + pic)} alt=""
-                      style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', flexShrink: 0 }}
+                      className="topbar-roster-menu__image"
                       onError={(e) => { (e.target as HTMLElement).style.display = 'none' }} />
                   })()}
                   <span>{w.name}</span>
                 </div>
               ))}
-              {rosterList.length === 0 && <div style={{ padding: '6px 10px', fontSize: 13, color: 'var(--text-muted)' }}>Loading...</div>}
+              {rosterList.length === 0 && <div className="topbar-roster-menu__loading">Loading...</div>}
             </div>
           )}
         </div>
         </div>
       ) : isBeltEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{beltName || 'Belt'}</div>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
+          <div className="topbar-entity-title">{beltName || 'Belt'}</div>
         </div>
       ) : isPastShowEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{pastShowName || 'Past Show'}</div>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
+          <div className="topbar-entity-title">{pastShowName || 'Past Show'}</div>
         </div>
       ) : isTvEpisodeEntity ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-            <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-            <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-          </button>
-          <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1, color: '#fff' }}>{tvEpisodeName || 'TV Episode'}</div>
+          <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
+          <div className="topbar-entity-title">{tvEpisodeName || 'TV Episode'}</div>
         </div>
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }} ref={fedRef}>
-            <button className="btn" onClick={goBack} disabled={!canGoBack} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Back">
-              <img src={leftIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-            </button>
-            <button className="btn" onClick={goForward} disabled={!canGoForward} style={{ padding: '2px 4px', border: 'none', background: 'transparent' }} title="Forward">
-              <img src={rightIcon} alt="" style={{ width: 16, height: 16, filter: 'brightness(0) invert(0.6)' }} />
-            </button>
+            <HistoryControls goBack={goBack} goForward={goForward} canGoBack={canGoBack} canGoForward={canGoForward} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <button className="btn" onClick={() => cycleFed(-1)} style={{ padding: 0, lineHeight: 0 }} title="Previous company">
                 <img src={moveUpIcon} alt="" style={{ width: 10, height: 10, filter: 'brightness(0) invert(0.6)', display: 'block' }} />
@@ -274,37 +269,26 @@ export function TopBar() {
                 onClick={e => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setFedPos({ top: r.bottom + 4, left: r.left, width: Math.max(r.width, 220) }); setFedOpen(p => !p) }} onError={() => setLogoErr(true)} />
             )}
             <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }} onClick={e => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setFedPos({ top: r.bottom + 4, left: r.left, width: Math.max(r.width, 220) }); setFedOpen(p => !p) }}>
-              <div style={{ fontSize: 43, fontWeight: 700, lineHeight: 1.1 }}>{displayFed?.name || 'TEW Tracker'}</div>
+              <div className="topbar-entity-title">{displayFed?.name || 'TEW Tracker'}</div>
               <img src={moveDownIcon} alt="" style={{ width: 12, height: 12, filter: 'brightness(0) invert(0.6)', marginTop: 8 }} />
             </div>
           </div>
 
           {fedOpen && fedPos && createPortal(
-        <div style={{
-          position: 'fixed', top: fedPos.top, left: fedPos.left, width: fedPos.width, zIndex: 1000,
-          background: 'var(--bg-card)', border: '1px solid var(--border-color)',
-          borderRadius: 6, padding: 4, maxHeight: 300, overflowY: 'auto',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
-        }}>
+        <div className="topbar-company-menu" style={{ top: fedPos.top, left: fedPos.left, width: fedPos.width }}>
           {allFeds.length === 0 && <div className="text-muted" style={{ padding: 8, fontSize: 12 }}>No feds loaded</div>}
           {groupFeds(allFeds, playerFed).map(([area, feds]) => (
             <div key={area}>
-              <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--text-muted)', padding: '6px 10px 2px', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              <div className="topbar-company-menu__group">
                 {area}
               </div>
               {feds.map(fed => (
                 <div key={fed.uid}
                   onClick={() => { setFocusedFed(fed); setFedOpen(false) }}
-                  style={{
-                    padding: '5px 10px', borderRadius: 4, cursor: 'pointer', fontSize: 12,
-                    background: displayFed?.uid === fed.uid ? 'var(--bg-tertiary)' : 'transparent',
-                    color: displayFed?.uid === fed.uid ? 'var(--accent)' : 'var(--text-primary)',
-                  }}
-                  onMouseEnter={e => { if (displayFed?.uid !== fed.uid) e.currentTarget.style.background = 'var(--bg-hover)' }}
-                  onMouseLeave={e => { if (displayFed?.uid !== fed.uid) e.currentTarget.style.background = 'transparent' }}
+                  className={`topbar-company-menu__item${displayFed?.uid === fed.uid ? ' is-selected' : ''}`}
                 >
-                  <div style={{ fontWeight: 600 }}>{fed.name}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{fed.size_label}{fed.user_controlled ? ' · Your Company' : ''}</div>
+                  <div className="topbar-company-menu__name">{fed.name}</div>
+                  <div className="topbar-company-menu__meta">{fed.size_label}{fed.user_controlled ? ' · Your Company' : ''}</div>
                 </div>
               ))}
             </div>

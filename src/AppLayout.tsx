@@ -20,10 +20,46 @@ const ROSTER_SUB_TABS: { id: RosterTab; label: string }[] = [
   { id: 'developmental', label: 'Developmental' },
 ]
 
+
+interface PageTabDropdownItem {
+  id: string
+  label: string
+}
+
+/** Shared mouse-driven dropdown used by the roster and booking page tabs. */
+function PageTabDropdown({ label, active, items, selectedId, onSelect, onTabClick }: {
+  label: string
+  active: boolean
+  items: PageTabDropdownItem[]
+  selectedId: string
+  onSelect: (id: string) => void
+  onTabClick?: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const selectedLabel = items.find(item => item.id === selectedId)?.label || label
+
+  return (
+    <div className={`page-tab page-tab-dropdown${active ? ' active' : ''}`}
+      onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <span className="page-tab-dropdown__label" onClick={onTabClick}>{selectedLabel}</span>
+      <img className="page-tab-dropdown__chevron" src={moveDownIcon} alt="" />
+      {open && (
+        <div className="page-tab-dropdown__menu">
+          {items.map(item => (
+            <div key={item.id}
+              className={`page-tab-dropdown__item${item.id === selectedId ? ' is-selected' : ''}`}
+              onClick={() => { onSelect(item.id); setOpen(false) }}>
+              {item.label}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function AppLayout({ popout = false }: { popout?: boolean } = {}) {
   const { currentPage, db, appReady, syncWorkspace, rosterTab, setRosterTab, creativeTab, setCreativeTab, storylinesSubTab, setStorylinesSubTab } = useApp()
-  const [storylinesMenuOpen, setStorylinesMenuOpen] = useState(false)
-  const [rosterMenuOpen, setRosterMenuOpen] = useState(false)
   const isWelcome = currentPage === 'welcome' || (!db.connected && !db.loading)
   const isRosterPage = currentPage === WORKER_LIST_PAGE_ID
   const isCreativePage = currentPage === 'booking'
@@ -67,36 +103,14 @@ export function AppLayout({ popout = false }: { popout?: boolean } = {}) {
         {!isWelcome && !popout && <ErrorBoundary label="TopBar"><TopBar /></ErrorBoundary>}
         {isRosterPage && (
           <div className="page-tabs">
-            <div
-              className={`page-tab${rosterTab === 'workers' || rosterTab === 'developmental' ? ' active' : ''}`}
-              style={{ position: 'relative', gap: 5 }}
-              onMouseEnter={() => setRosterMenuOpen(true)} onMouseLeave={() => setRosterMenuOpen(false)}
-            >
-              <span onClick={() => setRosterTab('workers')}>{ROSTER_SUB_TABS.find(t => t.id === rosterTab)?.label || 'Full Roster'}</span>
-              <img src={moveDownIcon} alt="" style={{ width: 10, height: 10, filter: 'brightness(0) invert(1)' }} />
-              {rosterMenuOpen && (
-                <div style={{
-                  position: 'absolute', top: '100%', left: 0, zIndex: 1000, minWidth: 170,
-                  background: 'var(--bg-card)', borderRadius: 6, padding: 4,
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
-                }}>
-                  {ROSTER_SUB_TABS.map(t => (
-                    <div key={t.id}
-                      onClick={() => setRosterTab(t.id)}
-                      style={{
-                        padding: '6px 10px', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 600,
-                        color: t.id === rosterTab ? 'var(--accent)' : 'var(--text-primary)',
-                        background: t.id === rosterTab ? 'var(--bg-tertiary)' : 'transparent',
-                      }}
-                      onMouseEnter={e => { if (t.id !== rosterTab) e.currentTarget.style.background = 'var(--bg-hover)' }}
-                      onMouseLeave={e => { if (t.id !== rosterTab) e.currentTarget.style.background = 'transparent' }}
-                    >
-                      {t.label}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <PageTabDropdown
+              label="Full Roster"
+              active={rosterTab === 'workers' || rosterTab === 'developmental'}
+              items={ROSTER_SUB_TABS}
+              selectedId={rosterTab === 'developmental' ? 'developmental' : 'workers'}
+              onSelect={id => setRosterTab(id as RosterTab)}
+              onTabClick={() => setRosterTab('workers')}
+            />
             <span className={`page-tab${rosterTab === 'teams' ? ' active' : ''}`} onClick={() => setRosterTab('teams')}>Teams &amp; Stables</span>
             <span className={`page-tab${rosterTab === 'champions' ? ' active' : ''}`} onClick={() => setRosterTab('champions')}>Champions</span>
           </div>
@@ -108,35 +122,13 @@ export function AppLayout({ popout = false }: { popout?: boolean } = {}) {
             <span className={`page-tab${creativeTab === 'segments' ? ' active' : ''}`} onClick={() => setCreativeTab('segments')}>Segments</span>
             <span className={`page-tab${creativeTab === 'rankings' ? ' active' : ''}`} onClick={() => setCreativeTab('rankings')}>Power Rankings</span>
             {creativeTab === 'storylines' ? (
-              <div
-                className="page-tab active" style={{ position: 'relative', gap: 5 }}
-                onMouseEnter={() => setStorylinesMenuOpen(true)} onMouseLeave={() => setStorylinesMenuOpen(false)}
-              >
-                <span>{STORYLINES_SUB_TABS.find(t => t.id === storylinesSubTab)?.label}</span>
-                <img src={moveDownIcon} alt="" style={{ width: 10, height: 10, filter: 'brightness(0) invert(1)' }} />
-                {storylinesMenuOpen && (
-                  <div style={{
-                    position: 'absolute', top: '100%', left: 0, zIndex: 1000, minWidth: 170,
-                    background: 'var(--bg-card)', borderRadius: 6, padding: 4,
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
-                  }}>
-                    {STORYLINES_SUB_TABS.map(t => (
-                      <div key={t.id}
-                        onClick={() => setStorylinesSubTab(t.id)}
-                        style={{
-                          padding: '6px 10px', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 600,
-                          color: t.id === storylinesSubTab ? 'var(--accent)' : 'var(--text-primary)',
-                          background: t.id === storylinesSubTab ? 'var(--bg-tertiary)' : 'transparent',
-                        }}
-                        onMouseEnter={e => { if (t.id !== storylinesSubTab) e.currentTarget.style.background = 'var(--bg-hover)' }}
-                        onMouseLeave={e => { if (t.id !== storylinesSubTab) e.currentTarget.style.background = 'transparent' }}
-                      >
-                        {t.label}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <PageTabDropdown
+                label="Storylines"
+                active
+                items={STORYLINES_SUB_TABS}
+                selectedId={storylinesSubTab}
+                onSelect={id => setStorylinesSubTab(id as StorylinesSubTab)}
+              />
             ) : (
               <span className="page-tab" onClick={() => setCreativeTab('storylines')}>Storylines</span>
             )}
